@@ -55,10 +55,36 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+                - name: Add Android Bluetooth permissions
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text(encoding="utf-8")
+
+          perms = [
+              '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+          ]
+          for perm in perms:
+              name = re.search(r'android:name="([^"]+)"', perm).group(1)
+              if name not in xml:
+                  xml = re.sub(r'(<manifest[^>]*>)', r'\1\n    ' + perm, xml, count=1)
+
+          manifest.write_text(xml, encoding="utf-8")
+          EOF
+      - name: Build Android APK with Capacitor
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../NOVASTAR-v5.2-MOBILE.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: NOVASTAR-Android-APK-v5.2
