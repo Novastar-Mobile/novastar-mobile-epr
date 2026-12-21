@@ -1,189 +1,218 @@
-import os
-import sys
-import json
-import sqlite3
-import socket
-import shutil
-import threading
-import subprocess
-import datetime
+"""NOVASTAR MOBILE ERP v5.2 - Desktop host (local server + SQLite + professional backups)."""
+import os, sys, json, sqlite3, socket, threading, subprocess, datetime, re, time, logging
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 PORT = 8080
+KEEP_DAILY = 30      # daily backups kept
+KEEP_SNAPSHOTS = 48  # intra-day snapshots kept
+_lock = threading.RLock()
 
-def get_resource_dir():
+def resource_dir():
     if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
         return os.path.join(sys._MEIPASS, 'www')
-    base = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(base, 'www')
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'www')
 
-def get_storage_root():
-    if os.path.exists('D:\\'):
+def _writable(path):
+    try:
+        os.makedirs(path, exist_ok=True)
+        t = os.path.join(path, '.w'); open(t, 'w').close(); os.remove(t)
+        return True
+    except Exception:
+        return False
+
+def storage_root():
+    if os.path.exists('D:\\') and _writable(r'D:\NovastarMobileERP'):
         return r'D:\NovastarMobileERP'
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(sys.executable)
-    return os.path.dirname(os.path.abspath(__file__))
+    base = os.path.dirname(sys.executable if getattr(sys, 'frozen', False) else os.path.abspath(__file__))
+    if _writable(os.path.join(base, 'NovastarData')):
+        return os.path.join(base, 'NovastarData')
+    return os.path.join(os.path.expanduser('~'), 'NovastarMobileERP')
 
-ROOT_DATA = get_storage_root()
-DATA_DIR = os.path.join(ROOT_DATA, 'Data')
-BACKUP_DIR = os.path.join(ROOT_DATA, 'Backups')
+ROOT = storage_root()
+DATA_DIR, BACKUP_DIR, LOG_DIR = (os.path.join(ROOT, n) for n in ('Data', 'Backups', 'Logs'))
+for d in (DATA_DIR, BACKUP_DIR, LOG_DIR): os.makedirs(d, exist_ok=True)
 DB_PATH = os.path.join(DATA_DIR, 'erp_data.db')
-WWW_DIR = get_resource_dir()
+WWW = resource_dir()
+logging.basicConfig(filename=os.path.join(LOG_DIR, 'server.log'), level=logging.INFO,
+                    format='%(asctime)s %(levelname)s %(message)s')
 
-os.makedirs(DATA_DIR, exist_ok=True)
-os.makedirs(BACKUP_DIR, exist_ok=True)
+def connect():
+    c = sqlite3.connect(DB_PATH, timeout=15)
+    c.execute('PRAGMA journal_mode=WAL'); c.execute('PRAGMA synchronous=NORMAL')
+    return c
 
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute('CREATE TABLE IF NOT EXISTS store (k TEXT PRIMARY KEY, v TEXT, updated_at TEXT)')
-    conn.commit()
-    conn.close()
+    with _lock, connect() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS store (k TEXT PRIMARY KEY, v TEXT, updated_at TEXT)')
 
-def backup_db():
-    if not os.path.exists(DB_PATH):
-        return
-    today = datetime.date.today().isoformat()
-    dst = os.path.join(BACKUP_DIR, f'erp_data_{today}.db')
-    try:
-        shutil.copy2(DB_PATH, dst)
-    except Exception:
-        pass
+def now_iso(): return datetime.datetime.now().isoformat(timespec='seconds')
 
-def get_lan_ip():
+def make_backup(kind='snapshot'):
+    """Consistent online backup (SQLite backup API) + integrity check + retention."""
+    if not os.path.exists(DB_PATH): return None
+    stamp = datetime.datetime.now()
+    name = (f"erp_daily_{stamp:%Y-%m-%d}.db" if kind == 'daily'
+            else f"erp_{kind}_{stamp:%Y-%m-%d_%H%M%S}.db")
+    dst = os.path.join(BACKUP_DIR, name)
     try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(('8.8.8.8', 80))
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
+        with _lock:
+            src = connect(); out = sqlite3.connect(dst)
+            src.backup(out); ok = out.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+            out.close(); src.close()
+        if not ok:
+            os.remove(dst); logging.error('Backup failed integrity check'); return None
+        prune()
+        return name
+    except Exception as e:
+        logging.exception('backup failed: %s', e); return None
+
+def prune():
+    files = sorted(f for f in os.listdir(BACKUP_DIR) if f.endswith('.db'))
+    for prefix, keep in (('erp_daily_', KEEP_DAILY), ('erp_snapshot_', KEEP_SNAPSHOTS)):
+        grp = [f for f in files if f.startswith(prefix)]
+        for old in grp[:-keep]:
+            try: os.remove(os.path.join(BACKUP_DIR, old))
+            except OSError: pass
+
+def list_backups():
+    out = []
+    for f in sorted(os.listdir(BACKUP_DIR), reverse=True):
+        if f.endswith('.db'):
+            p = os.path.join(BACKUP_DIR, f)
+            out.append({'name': f, 'size': os.path.getsize(p),
+                        'time': datetime.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec='seconds')})
+    return out
+
+def restore_backup(name):
+    if not re.fullmatch(r'erp_[A-Za-z0-9_\-]+\.db', name or ''): return False
+    src = os.path.join(BACKUP_DIR, name)
+    if not os.path.isfile(src): return False
+    make_backup('prerestore')   # safety copy of current data first
+    with _lock:
+        s = sqlite3.connect(src); d = connect()
+        s.backup(d); s.close(); d.close()
+    logging.info('Restored %s', name)
+    return True
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(('8.8.8.8', 80))
+        ip = s.getsockname()[0]; s.close(); return ip
     except Exception:
         return '127.0.0.1'
 
-class ErpHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=WWW_DIR, **kwargs)
+def read_data():
+    with _lock, connect() as c:
+        row = c.execute("SELECT v, updated_at FROM store WHERE k='erp'").fetchone()
+    try: return (json.loads(row[0]) if row and row[0] else {}), (row[1] if row else None)
+    except Exception: return {}, None
 
-    def log_message(self, fmt, *args):
-        pass
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw): super().__init__(*a, directory=WWW, **kw)
+    def log_message(self, *a): pass
 
-    def _send_json(self, code, payload):
+    def _cors(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+
+    def _json(self, code, payload):
         body = json.dumps(payload).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        self.end_headers()
-
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        self.end_headers()
+        self.send_header('Cache-Control', 'no-store'); self._cors(); self.end_headers()
         self.wfile.write(body)
 
+    def do_OPTIONS(self):
+        self.send_response(204); self._cors(); self.send_header('Content-Length', '0'); self.end_headers()
+
     def do_GET(self):
-        if self.path.startswith('/api/data'):
-            conn = sqlite3.connect(DB_PATH)
-            row = conn.execute('SELECT v FROM store WHERE k = ?', ('erp',)).fetchone()
-            conn.close()
-            if row and row[0]:
-                try:
-                    self._send_json(200, json.loads(row[0]))
-                except Exception:
-                    self._send_json(200, {})
-            else:
-                self._send_json(200, {})
-            return
-        if self.path.startswith('/api/info'):
-            self._send_json(200, {
-                'ip': get_lan_ip(),
-                'port': PORT,
-                'dbPath': DB_PATH,
-                'backupDir': BACKUP_DIR
-            })
-            return
-        if self.path in ('/', ''):
-            self.path = '/index.html'
+        p = self.path.split('?')[0]
+        if p == '/api/data':
+            data, _ = read_data(); return self._json(200, data)
+        if p == '/api/health':
+            _, upd = read_data()
+            return self._json(200, {'ok': True, 'version': '5.2.0', 'updatedAt': upd, 'time': now_iso()})
+        if p == '/api/info':
+            return self._json(200, {'ip': lan_ip(), 'port': PORT, 'dbPath': DB_PATH, 'backupDir': BACKUP_DIR})
+        if p == '/api/backups':
+            return self._json(200, {'backups': list_backups(), 'dir': BACKUP_DIR})
+        if p.startswith('/api/backup/'):
+            name = os.path.basename(p[len('/api/backup/'):])
+            f = os.path.join(BACKUP_DIR, name)
+            if re.fullmatch(r'erp_[A-Za-z0-9_\-]+\.db', name) and os.path.isfile(f):
+                size = os.path.getsize(f)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Disposition', f'attachment; filename="{name}"')
+                self.send_header('Content-Length', str(size)); self.end_headers()
+                with open(f, 'rb') as fh: self.wfile.write(fh.read())
+                return
+            return self._json(404, {'ok': False})
+        if p in ('/', ''): self.path = '/index.html'
         return super().do_GET()
 
     def do_POST(self):
-        if self.path.startswith('/api/data'):
-            length = int(self.headers.get('Content-Length', 0))
-            raw = self.rfile.read(length).decode('utf-8') if length > 0 else '{}'
-            try:
-                json.loads(raw)
-            except Exception:
-                self._send_json(400, {'ok': False, 'error': 'Invalid JSON'})
-                return
-            conn = sqlite3.connect(DB_PATH)
-            now = datetime.datetime.now().isoformat(timespec='seconds')
-            conn.execute('INSERT OR REPLACE INTO store (k, v, updated_at) VALUES (?, ?, ?)', ('erp', raw, now))
-            conn.commit()
-            conn.close()
-            backup_db()
-            self._send_json(200, {'ok': True, 'savedAt': now})
-            return
-        self._send_json(404, {'ok': False})
+        p = self.path.split('?')[0]
+        n = int(self.headers.get('Content-Length', 0) or 0)
+        raw = self.rfile.read(n).decode('utf-8') if n else '{}'
+        if p == '/api/data':
+            try: json.loads(raw)
+            except Exception: return self._json(400, {'ok': False, 'error': 'Invalid JSON'})
+            ts = now_iso()
+            with _lock, connect() as c:
+                c.execute('INSERT OR REPLACE INTO store (k,v,updated_at) VALUES (?,?,?)', ('erp', raw, ts))
+            _maybe_backup()
+            return self._json(200, {'ok': True, 'savedAt': ts})
+        if p == '/api/backup':
+            name = make_backup('manual')
+            return self._json(200 if name else 500, {'ok': bool(name), 'name': name})
+        if p == '/api/restore':
+            try: name = json.loads(raw).get('name')
+            except Exception: name = None
+            ok = restore_backup(name)
+            return self._json(200 if ok else 400, {'ok': ok})
+        self._json(404, {'ok': False})
+
+_last_snap = [0.0]
+def _maybe_backup():
+    """Daily backup on first save of the day + one snapshot per 30 minutes of activity."""
+    if not os.path.exists(os.path.join(BACKUP_DIR, f"erp_daily_{datetime.date.today():%Y-%m-%d}.db")):
+        make_backup('daily')
+    if time.time() - _last_snap[0] > 1800:
+        _last_snap[0] = time.time(); make_backup('snapshot')
 
 def start_server():
     try:
-        srv = ThreadingHTTPServer(('0.0.0.0', PORT), ErpHandler)
-        srv.serve_forever()
+        ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
     except OSError:
-        # Already running in another instance
-        pass
+        logging.info('Port %s busy - another instance is serving.', PORT)
 
 def open_edge_app(url):
-    edge_paths = [
-        r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
-        r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-    ]
-    for p in edge_paths:
+    for p in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+              r'C:\Program Files\Microsoft\Edge\Application\msedge.exe'):
         if os.path.exists(p):
-            subprocess.Popen([p, f'--app={url}', '--window-size=1320,820'])
-            return True
+            subprocess.Popen([p, f'--app={url}', '--window-size=1320,820']); return True
     return False
 
 def main():
-    init_db()
-    backup_db()
-    t = threading.Thread(target=start_server, daemon=True)
-    t.start()
+    init_db(); make_backup('daily')
+    t = threading.Thread(target=start_server, daemon=True); t.start()
+    time.sleep(0.4)
     url = f'http://127.0.0.1:{PORT}/'
-
-    # Prefer native desktop window (pywebview / WebView2) — no browser URL bar
     try:
         import webview
-        webview.create_window(
-            'NOVASTAR MOBILE ERP v5.1',
-            url,
-            width=1360,
-            height=840,
-            min_size=(960, 620),
-            confirm_close=False
-        )
-        webview.start()
-        return
-    except Exception:
+        webview.create_window('NOVASTAR MOBILE ERP v5.2', url, width=1360, height=840, min_size=(960, 620))
+        webview.start(); make_backup('exit'); return
+    except Exception as e:
+        logging.info('pywebview unavailable: %s', e)
+    if not open_edge_app(url):
+        import webbrowser; webbrowser.open(url)
+    try:
+        while t.is_alive(): t.join(1)
+    except KeyboardInterrupt:
         pass
-
-    # Fallback: chromeless Edge App window (still no URL bar)
-    if open_edge_app(url):
-        try:
-            t.join()
-        except KeyboardInterrupt:
-            pass
-    else:
-        import webbrowser
-        webbrowser.open(url)
-        try:
-            t.join()
-        except KeyboardInterrupt:
-            pass
 
 if __name__ == '__main__':
     main()

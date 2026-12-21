@@ -1,22 +1,21 @@
-# NOVASTAR MOBILE ERP v3.0 — Auto-Build Windows `.EXE` + Android `.APK` + Auto-Update
+# NOVASTAR MOBILE ERP v5.2
 
-One GitHub repo builds BOTH:
-- **`NovastarMobileERP.exe`** (Windows PC + LAN Server + SQLite daily backups)
-- **`NOVASTAR-MOBILE.apk`** (Android Mobile App)
+Mobile-shop ERP for the UAE: POS & UAE VAT invoices, IMEI/warranty, job orders with spare/outsource cost,
+purchases, cheques, payroll, FTA VAT-201 summary, Zebra labels, Bluetooth printing (RawBT), WhatsApp.
 
-## 1) First Setup on GitHub
-1. Extract this ZIP and push all files (including `.github/workflows/build-all.yml`) to your GitHub repo `main` branch.
-2. Open the **Actions** tab → wait ~3 minutes for both **Build Windows EXE** and **Build Android APK** to turn green (`✓`).
-3. Download **`NOVASTAR-WINDOWS-EXE`** and **`NOVASTAR-ANDROID-APK`** from Artifacts.
+## Run
+- **Windows**: install `NovastarMobileERP_Setup_v5.2.exe` (built by GitHub Actions). Data: `D:\NovastarMobileERP\Data`, backups: `...\Backups`, logs: `...\Logs`.
+- **Android**: install the APK from the Releases page.
+- **Any browser / phone on same Wi-Fi**: open `http://<PC-IP>:8080` (shown in Admin → Sync).
 
-## 2) How to Publish an Auto-Update (Later)
-Whenever you update `www/index.html` or `server.py`, push a version tag:
-```bash
-git add .
-git commit -m "Update v3.1.0"
-git tag v3.1.0
-git push origin main --tags
-```
-GitHub Actions automatically builds both **`NovastarMobileERP.exe`** and **`NOVASTAR-MOBILE.apk`** and publishes a **GitHub Release**.
+## Sync
+Offline-first. Data saves instantly on the device, then merges (by ID + timestamp) with the PC server (LAN) and/or Firebase (cloud).
+If the cloud session expires (Firebase test-mode rules last 30 days) a banner offers **Continue Offline/LAN**, **Update Cloud Settings** or **Retry** — no data is lost.
 
-Inside the app (**Settings → GitHub Repo for Auto-Updates**), enter `your-username/novastar-mobile-erp`. Click **Check for Updates** — it immediately detects the latest release and shows direct download buttons for `.EXE` and `.APK` without losing your `erp_data.db` database!
+## Server backups (PC)
+Daily backup on first save of each day, 30-minute snapshots while active, SQLite integrity-checked, 30 daily / 48 snapshots retained.
+Admin → *Server Backup Center*: Backup Now, Download, Restore (a safety copy is taken before every restore).
+API: `GET /api/health`, `/api/backups`, `/api/backup/<file>`; `POST /api/backup`, `/api/restore`.
+
+## Release
+`git tag v5.2.0 && git push --tags` → GitHub Actions builds the EXE installer + APK and publishes the release.

@@ -1,6 +1,6 @@
-; NOVASTAR MOBILE ERP v5.0 — Professional Windows Installer (Inno Setup 6)
+; NOVASTAR MOBILE ERP v5.2 — Professional Windows Installer (Inno Setup 6)
 #define MyAppName "NOVASTAR MOBILE ERP"
-#define MyAppVersion "5.1.0"
+#define MyAppVersion "5.2.0"
 #define MyAppPublisher "NOVASTAR MOBILE - Abu Dhabi"
 #define MyAppExeName "NovastarMobileERP.exe"
 
@@ -16,7 +16,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 SetupIconFile=novastar.ico
 OutputDir=dist_installer
-OutputBaseFilename=NovastarMobileERP_Setup_v5.1
+OutputBaseFilename=NovastarMobileERP_Setup_v5.2
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

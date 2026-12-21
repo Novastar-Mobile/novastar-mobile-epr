@@ -1,0 +1,8 @@
+node_modules/
+android/
+dist/
+build/
+dist_installer/
+__pycache__/
+*.spec
+NovastarData/
