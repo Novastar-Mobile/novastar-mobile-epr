@@ -1,13 +1,12 @@
 {
   "name": "novastar-mobile-erp",
-  "version": "3.0.0",
-  "description": "NOVASTAR MOBILE — UAE VAT, IMEI, Repairs, Z-Report & E-Invoice ERP",
+  "version": "5.1.0",
   "private": true,
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^6.1.0"
   }
 }
