@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVASTAR MOBILE ERP v5.1 — Cloud + LAN Smart Sync</title>
+<title>NOVASTAR MOBILE ERP v5.3 — Cloud + LAN Smart Sync</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -211,6 +212,22 @@
     #printArea { position: fixed; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; padding: 0 !important; }
     .no-print { display: none !important; }
   }
+
+  /* v5.2 professional dashboard */
+  .hero{background:linear-gradient(120deg,#0b1220,#1d4ed8 60%,#0ea5e9);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(29,78,216,.22)}
+  .hero h3{font-size:18px;font-weight:800}.hero p{font-size:12px;opacity:.85;margin-top:2px}
+  .hero-acts{display:flex;gap:7px;flex-wrap:wrap}.hero .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)}.hero .btn:hover{background:rgba(255,255,255,.26)}
+  .kpi{position:relative;overflow:hidden;border-left:4px solid var(--primary)}.kpis .kpi:nth-child(2){border-left-color:var(--ok)}.kpis .kpi:nth-child(3){border-left-color:var(--warn)}.kpis .kpi:nth-child(4){border-left-color:var(--purple)}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding:6px 2px 0}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .bar i{display:block;width:100%;max-width:38px;background:linear-gradient(180deg,#38bdf8,#2563eb);border-radius:6px 6px 0 0;min-height:3px;transition:height .4s}
+  .bar b{font-size:10px;color:var(--muted);margin-top:4px;font-weight:600}.bar em{font-size:9.5px;font-style:normal;color:#334155;font-weight:700;margin-bottom:2px}
+  .stl{display:flex;flex-direction:column;gap:7px}.stl div{display:flex;align-items:center;gap:8px;font-size:12px}.stl span{flex:1}.stl .tk{flex:2;height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden}.stl .tk i{display:block;height:100%;background:var(--primary)}
+  .banner{position:fixed;top:0;left:0;right:0;z-index:150;background:#fffbeb;border-bottom:2px solid #f59e0b;color:#78350f;padding:9px 14px;font-size:12.5px;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.banner.show{display:flex}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .lg{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#0b1220,#1d4ed8);display:none;align-items:center;justify-content:center;padding:16px}.lg.show{display:flex}
+  .lgc{background:rgba(255,255,255,.08);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:26px;width:100%;max-width:340px;color:#fff;text-align:center}
+  .lgc h2{font-size:17px}.lgc p{font-size:12px;opacity:.8;margin-bottom:12px}.lgc .field{text-align:left}.lgc label{color:#e2e8f0}
 </style>
 </head>
 <body>
@@ -221,7 +238,7 @@
     <img src="data:image/jpeg;base64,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" alt="NOVASTAR MOBILE">
     <div>
       <h1 id="sideName">NOVASTAR MOBILE</h1>
-      <span>v5.1 • Cloud + LAN Sync</span>
+      <span>v5.3 • Cloud + LAN Sync</span>
     </div>
   </div>
   <nav class="nav" id="navMenu">
@@ -254,10 +271,9 @@
     </div>
     <div class="topbar-r">
       <span class="bdg b-sl hide-xs" id="syncBdg" style="cursor:pointer;" title="Click to Sync Now" onclick="syncNow(true)">● Local</span>
-      <select class="sel" id="roleSel" style="width:auto;min-height:30px;padding:2px 8px;font-size:12px;">
-        <option value="Admin">Admin</option><option value="Cashier">Cashier</option><option value="Technician">Technician</option>
-      </select>
-      <button class="btn btn-o btn-sm" onclick="openPinModal()">🔒 Lock</button>
+      <span class="bdg b-blue" id="whoAmI" style="padding:5px 10px;">—</span>
+      <button class="btn btn-o btn-sm" onclick="logout()">🔒 Logout</button>
+      <button class="btn btn-o btn-sm" onclick="openBtPrinterPicker()">🖨️ BT Printer</button>
       <button class="btn btn-p btn-sm" onclick="openPosWithType('Full Tax Invoice')">+ Sale</button>
     </div>
   </header>
@@ -278,14 +294,29 @@
   <main class="content">
     <!-- DASHBOARD -->
     <section class="view active" id="v-dashboard">
-      <div class="note ok">
-        <strong>NOVASTAR MOBILE ERP v5.0 (Clean Start):</strong> Mobile Service edition with <strong>Spare Shop &amp; Cost</strong>, <strong>Outsourced Service Shop &amp; Cost</strong>, auto <strong>Net Profit per Job</strong>, native Desktop <code>.exe</code> Installer with Uninstall, and <strong>D:\NovastarMobileERP</strong> SQLite server + daily auto-backups.
+      <div class="hero">
+        <div><h3 id="heroTitle">Welcome</h3><p id="heroSub"></p></div>
+        <div class="hero-acts">
+          <button class="btn" onclick="openPosWithType('Simplified Tax Invoice')">⚡ New POS Sale</button>
+          <button class="btn" onclick="openJobModal()">🔧 New Job</button>
+          <button class="btn" onclick="openImeiF1()">🔍 IMEI</button>
+        </div>
       </div>
       <div class="kpis">
         <div class="kpi"><div class="kpi-l">Net Sales (Incl. VAT)</div><div class="kpi-v num" id="kSales">AED 0.00</div><div class="kpi-n" id="kSalesN">0 bills</div></div>
         <div class="kpi"><div class="kpi-l">Net Profit (After Exp.)</div><div class="kpi-v num" id="kProfit" style="color:var(--ok);">AED 0.00</div><div class="kpi-n" id="kExpN">Expenses: 0</div></div>
         <div class="kpi"><div class="kpi-l">Net VAT Payable</div><div class="kpi-v num" id="kVat">AED 0.00</div><div class="kpi-n" id="kVatN">Out 0 | In 0</div></div>
         <div class="kpi"><div class="kpi-l">Active Job Orders</div><div class="kpi-v num" id="kJobs">0</div><div class="kpi-n" id="kLowN">0 low stock</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ch"><div><div class="ct">Sales — Last 7 Days</div><div class="cs">Net of credit notes (incl. VAT)</div></div></div>
+          <div class="bars" id="dashBars"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><div class="ct">Job Orders by Status</div><div class="cs">Live workshop pipeline</div></div><button class="btn btn-o btn-sm" onclick="go('service')">Open</button></div>
+          <div class="stl" id="dashJobSt"></div>
+        </div>
       </div>
       <div class="g2">
         <div class="card">
@@ -518,14 +549,10 @@
               <div class="field"><label>Mobile</label><input class="inp" id="sPhone"></div>
               <div class="field"><label>Email</label><input class="inp" id="sEmail"></div>
             </div>
-            <div class="g2">
-              <div class="field"><label>Admin PIN</label><input class="inp num" id="sAPin" maxlength="6"></div>
-              <div class="field"><label>Cashier PIN</label><input class="inp num" id="sCPin" maxlength="6"></div>
-            </div>
             <div class="field"><label>GitHub Repo (Auto-Update)</label><input class="inp" id="sRepo"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
               <button class="btn btn-p" onclick="saveAdminSettings()">Save Settings</button>
-              <button class="btn btn-o" onclick="checkUpdates(true)">Check Updates (v5.1)</button>
+              <button class="btn btn-o" onclick="checkUpdates(true)">Check Updates (v5.3)</button>
             </div>
           </div>
         </div>
@@ -564,6 +591,10 @@
             <input class="inp" id="syLan" placeholder="http://192.168.1.50:8080">
           </div>
           <div class="field">
+            <label>LAN Server Token (from PC app — needed on phones / other PCs)</label>
+            <input class="inp" id="syTok" type="password" placeholder="Shown in PC app → Admin → Sync">
+          </div>
+          <div class="field">
             <label>This PC's LAN Address (Detected automatically on PC .EXE)</label>
             <div class="inp" id="syPcInfo" style="background:#f8fafc;color:var(--muted);font-size:12px;">Open PC .EXE to view LAN IP</div>
           </div>
@@ -572,6 +603,17 @@
           <button class="btn btn-p btn-sm" onclick="saveSyncSettings()">Save Sync Settings &amp; Test</button>
           <button class="btn btn-o btn-sm" onclick="openSyncHelp()">How to get Free Firebase URL?</button>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="ch"><div><div class="ct">👥 Team Members &amp; Access</div><div class="cs">Admin • Manager • Cashier • Technician — PINs are stored hashed</div></div><button class="btn btn-p btn-sm" onclick="openUserModal()">+ Add Member</button></div>
+        <div class="tw"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th class="tr">Actions</th></tr></thead><tbody id="userBody"></tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="ch"><div><div class="ct">🛡️ Server Backup Center</div><div class="cs">Daily + 30-min snapshots, integrity-checked, 30-day retention (PC app / LAN)</div></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;"><button class="btn btn-ok btn-sm" onclick="createServerBackup()">Backup Now</button><button class="btn btn-o btn-sm" onclick="loadServerBackups()">Refresh</button></div></div>
+        <div id="bkInfo" class="note">Open the app from the PC (.exe / LAN address) to manage server backups.</div>
+        <div class="tw" style="max-height:240px;overflow-y:auto;"><table><thead><tr><th>Backup file</th><th>Time</th><th class="tr">Size</th><th class="tr">Actions</th></tr></thead><tbody id="bkBody"></tbody></table></div>
       </div>
     </section>
   </main>
@@ -592,10 +634,19 @@
     <div class="mf" id="mFoot"></div>
   </div>
 </div>
+<div class="lg" id="loginBox"><form class="lgc" onsubmit="doLogin();return false;">
+  <img src="novastar_logo.jpg" alt="" style="width:64px;height:64px;border-radius:14px;margin-bottom:8px;">
+  <h2>NOVASTAR MOBILE ERP</h2><p>Sign in to continue</p>
+  <div class="field"><label>User</label><select class="sel" id="lgUser"></select></div>
+  <div class="field" style="margin-top:8px;"><label>PIN</label><input class="inp num" id="lgPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+  <div id="lgErr" style="color:#fecaca;font-size:12px;min-height:18px;margin-top:6px;"></div>
+  <button class="btn btn-p" style="width:100%;margin-top:4px;padding:10px;" type="submit">Sign In</button>
+</form></div>
+<div class="banner no-print" id="cloudBanner"><span id="cloudBannerTxt"></span><button class="btn btn-p btn-sm" onclick="cloudExpiredDialog()">Options</button><button class="btn btn-o btn-sm" onclick="this.parentNode.classList.remove('show')">✕</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER = '5.1.0';
+const APP_VER = '5.3.0';
 const STORE_KEY = 'novastar_erp_v51_clean';
 const LOGO_URI = 'data:image/jpeg;base64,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';
 
@@ -612,8 +663,6 @@ const DEF = {
     prefix: 'NSM-2026-',
     nextDoc: 1001,
     nextJob: 101,
-    adminPin: '1234',
-    cashierPin: '0000',
     ghRepo: 'Novastar-Mobile/novastar-mobile-epr'
   },
   contacts: [
@@ -629,6 +678,8 @@ const DEF = {
   expenses: [],
   employees: [],
   audit: [],
+  users: [],
+  deleted: [],
   openingCash: 0
 };
 
@@ -637,7 +688,7 @@ let camStream = null;
 
 const SYNC_CFG_KEY = 'novastar_sync_cfg_v51';
 const PENDING_KEY = 'novastar_pending_sync_v51';
-const SYNC_COLLS = ['contacts','products','docs','jobs','buybacks','purchases','vouchers','cheques','expenses','employees'];
+const SYNC_COLLS = ['users','contacts','products','docs','jobs','buybacks','purchases','vouchers','cheques','expenses','employees'];
 const IS_LAN = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.origin) && location.port==='8080';
 let _syncTimer = null, _syncBusy = false;
 
@@ -647,7 +698,8 @@ function getSyncCfg(){
     return {
       cloudUrl: (c.cloudUrl||'').trim().replace(/\/+$/,''),
       cloudAuth: (c.cloudAuth||'').trim(),
-      lanUrl: (c.lanUrl || (IS_LAN ? location.origin : '')).trim().replace(/\/+$/,'')
+      lanUrl: (c.lanUrl || (IS_LAN ? location.origin : '')).trim().replace(/\/+$/,''),
+      lanToken: (c.lanToken||'').trim()
     };
   }catch(e){
     return { cloudUrl:'', cloudAuth:'', lanUrl: IS_LAN ? location.origin : '' };
@@ -703,6 +755,9 @@ function mergeDb(localDb, remoteDb){
   out.settings = { ...(remoteDb.settings||{}), ...(localDb.settings||{}) };
   out.settings.nextDoc = Math.max(Number(localDb.settings?.nextDoc||1001), Number(remoteDb.settings?.nextDoc||1001));
   out.settings.nextJob = Math.max(Number(localDb.settings?.nextJob||101), Number(remoteDb.settings?.nextJob||101));
+  const tm=new Map(); [...(remoteDb.deleted||[]),...(localDb.deleted||[])].forEach(t=>{ if(t&&t.id) tm.set(t.id,t); });
+  out.deleted=[...tm.values()].slice(-500);
+  out.deleted.forEach(t=>{ if(Array.isArray(out[t.coll])) out[t.coll]=out[t.coll].filter(x=>!(x.id===t.id && (x._upd||0)<=t._upd)); });
   // Merge audit trail (latest 80)
   const audMap = new Map();
   [...(remoteDb.audit||[]), ...(localDb.audit||[])].forEach(a=>{ if(a) audMap.set((a.time||'')+'|'+(a.action||''), a); });
@@ -722,6 +777,104 @@ function refreshActiveView(){
   else if(active==='reports') renderReports();
   else if(active==='admin') renderAdmin();
 }
+/* ---------- AUTH, ROLES & TEAM ---------- */
+function sha256(a){const r=(v,n)=>(v>>>n)|(v<<(32-n)),mp=Math.pow,mw=mp(2,32);let res='';const w=[],bl=a.length*8;let h=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],pc=k.length;const ic={};
+ for(let c=2;pc<64;c++){if(!ic[c]){for(let i=0;i<313;i+=c)ic[i]=c;h[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0;}}
+ a+='\x80';while(a.length%64-56)a+='\x00';for(let i=0;i<a.length;i++){const j=a.charCodeAt(i);if(j>>8)return'';w[i>>2]|=j<<((3-i)%4)*8;}
+ w[w.length]=(bl/mw)|0;w[w.length]=bl;
+ for(let j=0;j<w.length;){const x=w.slice(j,j+=16),o=h;h=h.slice(0,8);for(let i=0;i<64;i++){const w15=x[i-15],w2=x[i-2],A=h[0],E=h[4];
+  const t1=h[7]+(r(E,6)^r(E,11)^r(E,25))+((E&h[5])^(~E&h[6]))+k[i]+(x[i]=(i<16)?x[i]:(x[i-16]+(r(w15,7)^r(w15,18)^(w15>>>3))+x[i-7]+(r(w2,17)^r(w2,19)^(w2>>>10)))|0);
+  const t2=(r(A,2)^r(A,13)^r(A,22))+((A&h[1])^(A&h[2])^(h[1]&h[2]));h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0;}
+  for(let i=0;i<8;i++)h[i]=(h[i]+o[i])|0;}
+ for(let i=0;i<8;i++)for(let j=3;j+1;j--){const b=(h[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16);}return res;}
+const ROLES=['Admin','Manager','Cashier','Technician'];
+const PERMS={Manager:['dashboard','pos','docs','inventory','service','purchases','accounts','payroll','reports'],Cashier:['dashboard','pos','docs','inventory'],Technician:['dashboard','service','inventory']};
+let SESS=null, _lgFails=0, _lgLock=0;
+function tokHdr(){ const t=getSyncCfg().lanToken; return t?{'X-Novastar-Token':t}:{}; }
+function cur(){ return (db.users||[]).find(u=>u.id===SESS&&u.active!==false); }
+function isAdmin(){ return cur()?.role==='Admin'; }
+function can(v){ const r=cur()?.role; return r==='Admin'||(PERMS[r]||[]).includes(v); }
+function canDelete(){ return ['Admin','Manager'].includes(cur()?.role); }
+function mkUser(id,name,username,role,pin,must){ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36); return {id,name,username,role,salt,hash:sha256(salt+pin),active:true,mustChange:!!must,_upd:Date.now()}; }
+function ensureUsers(){
+  db.users=db.users||[];
+  if(!db.users.length){
+    db.users.push(mkUser('u-admin','Administrator','admin','Admin',db.settings.adminPin||'1234',true));
+    db.users.push(mkUser('u-cashier','Cashier','cashier','Cashier',db.settings.cashierPin||'0000',true));
+  }
+  delete db.settings.adminPin; delete db.settings.cashierPin;
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}catch(e){}
+}
+function showLogin(){
+  document.getElementById('lgUser').innerHTML=db.users.filter(u=>u.active!==false).map(u=>`<option value="${esc(u.id)}">${esc(u.name)} — ${esc(u.role)}</option>`).join('');
+  document.getElementById('lgPin').value=''; document.getElementById('lgErr').textContent=''; document.getElementById('loginBox').classList.add('show');
+  setTimeout(()=>document.getElementById('lgPin').focus(),50);
+}
+function doLogin(){
+  const now=Date.now(); if(now<_lgLock) return document.getElementById('lgErr').textContent='Too many attempts. Wait '+Math.ceil((_lgLock-now)/1000)+'s';
+  const u=db.users.find(x=>x.id===document.getElementById('lgUser').value), pin=document.getElementById('lgPin').value;
+  if(u && sha256(u.salt+pin)===u.hash){ _lgFails=0; startSession(u); }
+  else{ _lgFails++; document.getElementById('lgErr').textContent='Wrong PIN'; if(_lgFails>=5){ _lgLock=now+30000; _lgFails=0; } document.getElementById('lgPin').value=''; }
+}
+function startSession(u){
+  SESS=u.id; try{localStorage.setItem('novastar_sess',JSON.stringify({id:u.id,exp:Date.now()+12*36e5}));}catch(e){}
+  document.getElementById('loginBox').classList.remove('show'); applyRole(); go('dashboard'); saveDb('Login: '+u.name);
+  if(u.mustChange) openChangePin(true);
+}
+function logout(){ if(SESS) saveDb('Logout'); SESS=null; try{localStorage.removeItem('novastar_sess');}catch(e){} showLogin(); }
+function applyRole(){
+  const u=cur(); document.getElementById('whoAmI').textContent=u?`${u.name} • ${u.role}`:'—';
+  document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.style.display=can(b.dataset.v)?'':'none');
+  document.querySelectorAll('.nav-lbl').forEach(l=>{ let n=l.nextElementSibling,vis=false; while(n&&!n.classList.contains('nav-lbl')){ if(n.style.display!=='none') vis=true; n=n.nextElementSibling; } l.style.display=vis?'':'none'; });
+  const q=document.querySelector('.qbar'); if(q) q.style.display=u&&u.role!=='Technician'?'':'none';
+}
+function initAuth(){
+  ensureUsers(); let ok=false;
+  try{ const s=JSON.parse(localStorage.getItem('novastar_sess')||'null'); if(s&&s.exp>Date.now()&&db.users.some(u=>u.id===s.id&&u.active!==false)){ SESS=s.id; ok=true; } }catch(e){}
+  if(ok){ applyRole(); } else showLogin();
+}
+function openChangePin(force){
+  openM(force?'Set your new PIN (required)':'Change my PIN',`<div class="field"><label>New PIN (4–8 digits)</label><input class="inp num" id="cpA" type="password" inputmode="numeric" maxlength="8"></div><div class="field" style="margin-top:8px;"><label>Confirm PIN</label><input class="inp num" id="cpB" type="password" inputmode="numeric" maxlength="8"></div>`,`<button class="btn btn-p" onclick="saveMyPin()">Save PIN</button>`);
+}
+function saveMyPin(){
+  const a=document.getElementById('cpA').value,b=document.getElementById('cpB').value,u=cur();
+  if(!/^\d{4,8}$/.test(a)) return toast('PIN must be 4–8 digits'); if(a!==b) return toast('PINs do not match'); if(a==='1234'||a==='0000') return toast('Choose a less obvious PIN');
+  u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36); u.hash=sha256(u.salt+a); u.mustChange=false; u._upd=Date.now();
+  saveDb('PIN changed: '+u.name); closeM(); toast('PIN updated');
+}
+function renderUsers(){
+  const el=document.getElementById('userBody'); if(!el) return;
+  el.innerHTML=(db.users||[]).map(u=>`<tr><td><strong>${esc(u.name)}</strong></td><td class="num">${esc(u.username)}</td><td><span class="bdg ${u.role==='Admin'?'b-pur':'b-blue'}">${esc(u.role)}</span></td><td><span class="bdg ${u.active===false?'b-bad':'b-ok'}">${u.active===false?'Disabled':'Active'}</span></td><td class="tr"><button class="btn btn-o btn-sm" onclick="openUserModal('${u.id}')">Edit</button></td></tr>`).join('');
+}
+function openUserModal(id){
+  if(!isAdmin()) return toast('Admin only');
+  const u=id?db.users.find(x=>x.id===id):{name:'',username:'',role:'Cashier',active:true};
+  openM(id?'Edit Member':'Add Team Member',`<div class="g2" style="gap:8px;">
+    <div class="field"><label>Full Name *</label><input class="inp" id="umN" value="${esc(u.name)}"></div>
+    <div class="field"><label>Username *</label><input class="inp" id="umU" value="${esc(u.username)}" ${id?'readonly':''} placeholder="e.g. ahmed"></div>
+    <div class="field"><label>Role</label><select class="sel" id="umR">${ROLES.map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div class="field"><label>${id?'Reset PIN (blank = keep)':'PIN * (4–8 digits)'}</label><input class="inp num" id="umP" type="password" inputmode="numeric" maxlength="8"></div>
+    ${id?`<div class="field"><label>Status</label><select class="sel" id="umA"><option value="1" ${u.active!==false?'selected':''}>Active</option><option value="0" ${u.active===false?'selected':''}>Disabled</option></select></div>`:''}
+  </div><div class="note" style="margin-top:10px;margin-bottom:0;"><strong>Cashier:</strong> sales, invoices, items • <strong>Technician:</strong> job orders • <strong>Manager:</strong> all except Admin settings • <strong>Admin:</strong> everything. New members must change their PIN at first login.</div>`,
+  `<button class="btn btn-p" onclick="saveUser('${id||''}')">${id?'Update':'Add Member'}</button>`);
+}
+function saveUser(id){
+  const name=document.getElementById('umN').value.trim(), un=document.getElementById('umU').value.trim().toLowerCase(), role=document.getElementById('umR').value, pin=document.getElementById('umP').value, act=id?document.getElementById('umA').value==='1':true;
+  if(!name) return toast('Name required'); if(!/^[a-z0-9._-]{3,20}$/.test(un)) return toast('Username: 3–20 letters/digits');
+  if(!id&&db.users.some(x=>x.username===un)) return toast('Username already exists');
+  if((!id||pin)&&!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4–8 digits');
+  const admins=db.users.filter(x=>x.role==='Admin'&&x.active!==false&&x.id!==id).length;
+  if(id&&(role!=='Admin'||!act)&&db.users.find(x=>x.id===id).role==='Admin'&&admins===0) return toast('At least one active Admin is required');
+  if(id){ const u=db.users.find(x=>x.id===id); Object.assign(u,{name,role,active:act,_upd:Date.now()}); if(pin){ u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36); u.hash=sha256(u.salt+pin); u.mustChange=true; } saveDb('Updated member '+name); }
+  else{ db.users.push(mkUser('u-'+Date.now(),name,un,role,pin,true)); saveDb('Added member '+name); }
+  closeM(); renderUsers(); toast('Saved '+name);
+}
+function delItem(coll,id){
+  if(!canDelete()) return toast('Only Admin/Manager can delete');
+  if(!confirm('Delete this record? This syncs to all devices.')) return;
+  db[coll]=(db[coll]||[]).filter(x=>x.id!==id); db.deleted=db.deleted||[]; db.deleted.push({id,coll,_upd:Date.now()});
+  saveDb('Deleted from '+coll); refreshActiveView(); toast('Deleted');
+}
 function loadDb(){
   try{
     const r=localStorage.getItem(STORE_KEY);
@@ -733,7 +886,7 @@ function saveDb(auditMsg){
   const now = Date.now();
   if(auditMsg){
     db.audit = db.audit || [];
-    db.audit.push({ time: new Date().toISOString().slice(0,16).replace('T',' '), user: document.getElementById('roleSel')?.value||'Admin', action: auditMsg });
+    db.audit.push({ time: new Date().toISOString().slice(0,16).replace('T',' '), user: (typeof cur==='function'&&cur()?.name)||'System', action: auditMsg });
     if(db.audit.length>80) db.audit.shift();
   }
   SYNC_COLLS.forEach(k=>{
@@ -755,10 +908,31 @@ function firebaseEndpoint(cfg){
   if(cfg.cloudAuth) u += '?auth=' + encodeURIComponent(cfg.cloudAuth);
   return u;
 }
-async function syncWithEndpoint(getUrl, putUrl, method){
-  let remote = null;
+let _authFail = false, _cloudFails = 0;
+function cloudPaused(){ try{ return Number(localStorage.getItem('novastar_cloud_pause')||0) > Date.now(); }catch(e){ return false; } }
+function pauseCloud(hours){ try{ localStorage.setItem('novastar_cloud_pause', String(Date.now()+hours*36e5)); }catch(e){} document.getElementById('cloudBanner').classList.remove('show'); closeM(); syncNow(false); }
+function resumeCloud(){ try{ localStorage.removeItem('novastar_cloud_pause'); }catch(e){} _cloudFails=0; _authFail=false; document.getElementById('cloudBanner').classList.remove('show'); closeM(); syncNow(true); }
+function cloudExpiredDialog(){
+  openM('☁️ Cloud session expired / unreachable',
+   `<div class="note warn"><strong>Your data is safe.</strong> Everything is saved on this device (and on the PC server if connected). Nothing is lost.</div>
+    <p style="margin-bottom:8px;">The cloud database rejected or could not be reached (Firebase <em>test mode</em> rules expire after 30 days, or the auth token is no longer valid). Choose how to continue:</p>
+    <ul style="padding-left:18px;line-height:1.8;"><li><strong>Continue Offline / LAN</strong> — keep working, cloud sync paused for 24 hours; changes queue automatically.</li><li><strong>Update Cloud Settings</strong> — paste a new Firebase URL / token.</li><li><strong>Retry Now</strong> — test the cloud connection again.</li></ul>`,
+   `<button class="btn btn-ok" onclick="pauseCloud(24)">Continue Offline / LAN</button><button class="btn btn-o" onclick="closeM();go('admin')">Update Cloud Settings</button><button class="btn btn-p" onclick="resumeCloud()">Retry Now</button>`);
+}
+function noteCloudFail(){
+  _cloudFails++;
+  if(_authFail || _cloudFails>=4){
+    const b=document.getElementById('cloudBanner');
+    document.getElementById('cloudBannerTxt').textContent = _authFail ? '☁️ Cloud access expired — your work is saved locally.' : '☁️ Cloud unreachable for a while — working offline, data queued.';
+    b.classList.add('show');
+  }
+}
+async function syncWithEndpoint(getUrl, putUrl, method, isCloud){
+  let remote = null; const H = isCloud ? {} : tokHdr();
   try{
-    const r = await fetch(getUrl, { cache:'no-store' });
+    const r = await fetch(getUrl, { cache:'no-store', headers:H });
+    if(!isCloud && r.status===401){ toast('LAN server token required — Admin → Sync Settings'); return false; }
+    if(isCloud && (r.status===401 || r.status===403)){ _authFail = true; return false; }
     if(r.ok){
       const txt = await r.text();
       if(txt && txt!=='null') remote = JSON.parse(txt);
@@ -769,7 +943,7 @@ async function syncWithEndpoint(getUrl, putUrl, method){
   try{
     const w = await fetch(putUrl, {
       method: method,
-      headers: { 'Content-Type':'application/json' },
+      headers: { 'Content-Type':'application/json', ...H },
       body: JSON.stringify(db)
     });
     return w.ok;
@@ -786,13 +960,14 @@ async function syncNow(manual){
   _syncBusy = true;
   setSync('● Syncing...','b-warn');
   let cloudOk = false, lanOk = false;
-  if(cfg.cloudUrl){
+  if(cfg.cloudUrl && !cloudPaused()){
     const ep = firebaseEndpoint(cfg);
-    cloudOk = await syncWithEndpoint(ep, ep, 'PUT');
+    cloudOk = await syncWithEndpoint(ep, ep, 'PUT', true);
+    if(cloudOk){ _cloudFails=0; _authFail=false; document.getElementById('cloudBanner').classList.remove('show'); } else noteCloudFail();
   }
   if(cfg.lanUrl){
     const ep = cfg.lanUrl + '/api/data';
-    lanOk = await syncWithEndpoint(ep, ep, 'POST');
+    lanOk = await syncWithEndpoint(ep, ep, 'POST', false);
   }
   _syncBusy = false;
   if(cloudOk || lanOk){
@@ -826,6 +1001,7 @@ function cp(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt).the
 
 const TITLES = { dashboard:'Dashboard', pos:'Sales / Quotation / LPO', docs:'Invoices & Returns', inventory:'Items, IMEI & Zebra', service:'Job Order / Service', purchases:'Purchases & Vendors', accounts:'Accounts, Cheques & Z-Report', payroll:'Payroll & Employees', reports:'UAE TAX 201 & Reports', admin:'Admin, Audit & D: Drive Backup' };
 function go(v){
+  if(typeof can==='function' && !can(v)){ toast('Not allowed for your role'); return; }
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   document.getElementById('v-'+v).classList.add('active');
   document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.classList.toggle('active', b.dataset.v===v));
@@ -874,10 +1050,23 @@ function renderDash(){
   document.getElementById('kJobs').textContent = db.jobs.filter(j=>j.status!=='Delivered').length;
   document.getElementById('kLowN').textContent = `${db.products.filter(p=>p.stock<=p.reorder).length} low stock`;
   document.getElementById('dashRecent').innerHTML = [...db.docs].reverse().slice(0,6).map(d=>`<tr><td class="num"><strong>${esc(d.number)}</strong></td><td>${esc(d.custName)}</td><td><span class="bdg ${d.type==='Credit Note'?'b-bad':(d.type==='Quotation'?'b-pur':'b-blue')}">${esc(d.type.replace(' Tax Invoice',''))}</span></td><td class="tr num"><strong>${fmt(d.grand)}</strong></td></tr>`).join('');
+  renderDashExtras();
   const pc = db.cheques.filter(c=>c.status==='Pending');
   document.getElementById('dashCheques').innerHTML = pc.length ? pc.map(c=>`• ${esc(c.no)} (${esc(c.due)}) — ${fmt(c.amt)}`).join('<br>') : 'No pending cheques.';
 }
 
+function renderDashExtras(){
+  const h=new Date().getHours(), g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('heroTitle').textContent=`${g} — ${db.settings.name}`;
+  const t=today(), tdy=db.docs.filter(d=>d.date===t&&/Invoice/.test(d.type)).reduce((a,d)=>a+d.grand,0);
+  document.getElementById('heroSub').textContent=`${new Date().toDateString()} • Today's sales ${fmt(tdy)} • ${db.jobs.filter(j=>j.status==='Ready').length} job(s) ready for delivery`;
+  const days=[...Array(7)].map((_,k)=>{const d=new Date(Date.now()-(6-k)*864e5);return d.toISOString().slice(0,10);});
+  const vals=days.map(dt=>db.docs.filter(d=>d.date===dt).reduce((a,d)=>a+(/Invoice/.test(d.type)?d.grand:d.type==='Credit Note'?-d.grand:0),0));
+  const mx=Math.max(1,...vals.map(Math.abs));
+  document.getElementById('dashBars').innerHTML=days.map((dt,k)=>`<div class="bar"><em>${vals[k]?Math.round(vals[k]):''}</em><i style="height:${Math.max(2,Math.abs(vals[k])/mx*100)}%"></i><b>${dt.slice(5)}</b></div>`).join('');
+  const sts=['Received','Diagnosing','Waiting Parts','Outsourced','Ready','Delivered'], tot=Math.max(1,db.jobs.length);
+  document.getElementById('dashJobSt').innerHTML=sts.map(x=>{const n=db.jobs.filter(j=>j.status===x).length;return `<div><span>${x}</span><div class="tk"><i style="width:${n/tot*100}%"></i></div><strong class="num">${n}</strong></div>`;}).join('');
+}
 function openImeiF1(){
   openM('Serial / IMEI Search (F1)', `<div style="display:flex;gap:8px;margin-bottom:10px;"><input class="inp num" id="f1Imei" placeholder="Type or scan 15-digit IMEI..." autofocus><button class="btn btn-p" onclick="runImeiSearch(document.getElementById('f1Imei').value,'f1Res')">Find</button></div><div id="f1Res"></div>`);
 }
@@ -1042,7 +1231,7 @@ function renderInv(){
     <td class="num" style="font-size:11px;">${esc(p.imei||'-')}</td><td><span class="bdg ${p.cond==='Used'?'b-warn':'b-blue'}">${esc(p.cond)}</span></td>
     <td class="tr num">${p.cost.toFixed(2)}</td><td class="tr num"><strong>${p.price.toFixed(2)}</strong></td>
     <td class="tr"><span class="bdg ${p.stock<=p.reorder?'b-bad':'b-ok'} num">${p.stock}</span></td>
-    <td class="tr"><button class="btn btn-o btn-sm" onclick="openZpl('${p.id}')">ZPL</button> <button class="btn btn-o btn-sm" onclick="openProdModal('${p.id}')">Edit</button></td></tr>`).join('');
+    <td class="tr"><button class="btn btn-o btn-sm" onclick="openZpl('${p.id}')">ZPL</button> <button class="btn btn-o btn-sm" onclick="openProdModal('${p.id}')">Edit</button> <button class="btn btn-d btn-sm" onclick="delItem('products','${p.id}')">×</button></td></tr>`).join('');
   document.getElementById('bbBody').innerHTML=[...db.buybacks].reverse().map(b=>`<tr><td class="num">${esc(b.date)}</td><td><strong>${esc(b.seller)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(b.idRef)}</div></td><td>${esc(b.dev)}<div style="font-size:10.5px;" class="num">${esc(b.imei)}</div></td><td class="tr num">${fmt(b.buy)}</td><td class="tr num">${fmt(b.sell)}</td><td class="tr num" style="color:var(--ok);font-weight:700;">${fmt(b.sell-b.buy)}</td></tr>`).join('');
 }
 function openProdModal(id){
@@ -1121,6 +1310,7 @@ function renderJobs(){
         <button class="btn btn-ok btn-sm" onclick="waJob('${j.id}')">WA</button>
         <button class="btn btn-o btn-sm" onclick="printJob('${j.id}')">Slip</button>
         <button class="btn btn-p btn-sm" onclick="billJob('${j.id}')">Bill</button>
+        <button class="btn btn-d btn-sm" onclick="delItem('jobs','${j.id}')">×</button>
       </td>
     </tr>`;
   }).join('');
@@ -1207,7 +1397,7 @@ function renderPurSection(){
   if(purTab!=='bills'){
     const type=purTab==='customers'?'customer':'supplier';
     document.getElementById('contactCardTitle').textContent=purTab==='customers'?'Customers':'Vendors';
-    document.getElementById('contactBody').innerHTML=db.contacts.filter(c=>c.type===type).map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td class="num">${esc(c.trn||'-')}</td><td>${esc(c.emirate)}</td><td>${esc(c.phone)}</td><td class="tr"><button class="btn btn-o btn-sm" onclick="openContactModal('${c.id}')">Edit</button></td></tr>`).join('');
+    document.getElementById('contactBody').innerHTML=db.contacts.filter(c=>c.type===type).map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td class="num">${esc(c.trn||'-')}</td><td>${esc(c.emirate)}</td><td>${esc(c.phone)}</td><td class="tr"><button class="btn btn-o btn-sm" onclick="openContactModal('${c.id}')">Edit</button> <button class="btn btn-d btn-sm" onclick="delItem('contacts','${c.id}')">×</button></td></tr>`).join('');
   }
 }
 function openPurModal(){
@@ -1243,7 +1433,7 @@ function renderAccounts(){
   document.getElementById('zSummary').innerHTML=`<div class="sumbox" style="margin-left:0;max-width:420px;"><div class="sr"><span>Opening Cash</span><span class="num">${fmt(op)}</span></div><div class="sr"><span>Cash Sales</span><span class="num">${fmt(cash)}</span></div><div class="sr"><span>Card (POS)</span><span class="num">${fmt(card)}</span></div><div class="sr"><span>Tabby / Tamara</span><span class="num">${fmt(tab)}</span></div><div class="sr"><span>Bank Transfer</span><span class="num">${fmt(bank)}</span></div><div class="sr" style="color:var(--bad);"><span>Today Expenses</span><span class="num">-${fmt(exp)}</span></div><div class="sr tot"><span>Expected Cash in Drawer</span><span class="num">${fmt(op+cash-exp)}</span></div></div>`;
   document.getElementById('vouchBody').innerHTML=[...db.vouchers].reverse().map(v=>`<tr><td class="num">${esc(v.date)}</td><td><span class="bdg ${v.type==='Receipt'?'b-ok':'b-bad'}">${esc(v.type)}</span></td><td>${esc(v.party)}</td><td>${esc(v.note)}</td><td class="tr num"><strong>${fmt(v.amt)}</strong></td></tr>`).join('');
   document.getElementById('chqBody').innerHTML=[...db.cheques].reverse().map(c=>`<tr><td class="num">${esc(c.no)}</td><td class="num">${esc(c.due)}</td><td>${esc(c.type)}</td><td>${esc(c.party)}</td><td><span class="bdg b-warn">${esc(c.status)}</span></td><td class="tr num">${fmt(c.amt)}</td></tr>`).join('');
-  document.getElementById('expBody').innerHTML=[...db.expenses].reverse().map(e=>`<tr><td class="num">${esc(e.date)}</td><td><span class="bdg b-sl">${esc(e.cat)}</span></td><td>${esc(e.note)}</td><td class="tr num" style="color:var(--bad);font-weight:700;">${fmt(e.amt)}</td><td><button class="btn btn-d btn-sm" onclick="db.expenses=db.expenses.filter(x=>x.id!=='${e.id}');saveDb('Deleted expense');renderAccounts()">×</button></td></tr>`).join('');
+  document.getElementById('expBody').innerHTML=[...db.expenses].reverse().map(e=>`<tr><td class="num">${esc(e.date)}</td><td><span class="bdg b-sl">${esc(e.cat)}</span></td><td>${esc(e.note)}</td><td class="tr num" style="color:var(--bad);font-weight:700;">${fmt(e.amt)}</td><td><button class="btn btn-d btn-sm" onclick="delItem('expenses','${e.id}')">×</button></td></tr>`).join('');
 }
 function printZReport(){ openM('Z-Report — '+today(), `<div id="printArea" class="inv t80"><div style="text-align:center;font-weight:700;margin-bottom:6px;">${esc(db.settings.name)}<br>DAY CLOSING Z-REPORT<br>${today()}</div>${document.getElementById('zSummary').innerHTML}</div>`, `<button class="btn btn-o btn-sm" onclick="rawBtPrint()">BT Thermal</button><button class="btn btn-o btn-sm" onclick="sharePrint('Z-Report ${today()}')">Share/PDF</button><button class="btn btn-p" onclick="window.print()">Print</button>`); }
 function openVoucherModal(type){ openM('New '+type,`<div class="g2" style="gap:8px;"><div class="field"><label>Party / Account</label><input class="inp" id="vmP"></div><div class="field"><label>Amount (AED)</label><input class="inp num" type="number" id="vmA" value="500"></div></div><div class="field" style="margin-top:8px;"><label>Note</label><input class="inp" id="vmN"></div>`,`<button class="btn btn-ok" onclick="db.vouchers.push({id:'v-'+Date.now(),date:today(),type:'${type}',party:document.getElementById('vmP').value||'Party',note:document.getElementById('vmN').value||'-',amt:+document.getElementById('vmA').value||0});saveDb('${type} voucher');closeM();go('accounts');setAcTab('vouchers');toast('Saved ${type}')">Save</button>`); }
@@ -1261,7 +1451,7 @@ function printPayslip(id){ const e=db.employees.find(x=>x.id===id); if(!e) retur
 function renderReports(){
   const ems=['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'], std={}; ems.forEach(e=>std[e]={amt:0,vat:0,adj:0});
   db.docs.filter(d=>d.type==='Full Tax Invoice'||d.type==='Simplified Tax Invoice'||d.type==='Credit Note').forEach(d=>{
-    const s=d.type==='Credit Note'?-1:1;
+    const s=d.type==='Credit Note'?-1:1; if(!std[d.emirate]) d.emirate='Abu Dhabi';
     if(s>0){ std[d.emirate].amt+=d.taxable; std[d.emirate].vat+=d.vatTotal; } else std[d.emirate].adj+=d.vatTotal;
   });
   const f=calcFin();
@@ -1278,16 +1468,18 @@ function renderAdmin(){
   const s=db.settings;
   document.getElementById('sName').value=s.name; document.getElementById('sTrn').value=s.trn; document.getElementById('sLic').value=s.license;
   document.getElementById('sAddr').value=s.address; document.getElementById('sPhone').value=s.phone; document.getElementById('sEmail').value=s.email;
-  document.getElementById('sAPin').value=s.adminPin||'1234'; document.getElementById('sCPin').value=s.cashierPin||'0000'; document.getElementById('sRepo').value=s.ghRepo||'Novastar-Mobile/novastar-mobile-epr';
+  document.getElementById('sRepo').value=s.ghRepo||'Novastar-Mobile/novastar-mobile-epr';
   document.getElementById('auditBody').innerHTML=[...(db.audit||[])].reverse().map(a=>`<tr><td class="num" style="font-size:11px;">${esc(a.time)}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td></tr>`).join('');
   const sc = getSyncCfg();
   if(document.getElementById('syCloud')) document.getElementById('syCloud').value = sc.cloudUrl;
   if(document.getElementById('syAuth')) document.getElementById('syAuth').value = sc.cloudAuth;
   if(document.getElementById('syLan')) document.getElementById('syLan').value = sc.lanUrl;
+  if(document.getElementById('syTok')) document.getElementById('syTok').value = sc.lanToken;
+  renderUsers(); loadServerBackups();
   if(IS_LAN){
-    fetch('/api/info').then(r=>r.json()).then(inf=>{
+    fetch('/api/info',{headers:tokHdr()}).then(r=>r.json()).then(inf=>{
       const el=document.getElementById('syPcInfo');
-      if(el && inf.ip) el.innerHTML = `<strong>http://${esc(inf.ip)}:${esc(inf.port)}</strong> &nbsp;•&nbsp; DB: ${esc(inf.dbPath)}`;
+      if(el && inf.ip) el.innerHTML = `<strong>http://${esc(inf.ip)}:${esc(inf.port)}</strong> &nbsp;•&nbsp; DB: ${esc(inf.dbPath)} &nbsp;•&nbsp; Token: <strong>${esc(inf.token||'(view on PC app)')}</strong>`;
     }).catch(()=>{});
   }
 }
@@ -1295,7 +1487,8 @@ function saveSyncSettings(){
   saveSyncCfgObj({
     cloudUrl: document.getElementById('syCloud').value.trim().replace(/\/+$/,''),
     cloudAuth: document.getElementById('syAuth').value.trim(),
-    lanUrl: document.getElementById('syLan').value.trim().replace(/\/+$/,'')
+    lanUrl: document.getElementById('syLan').value.trim().replace(/\/+$/,''),
+    lanToken: document.getElementById('syTok').value.trim()
   });
   toast('Sync settings saved! Testing connection...');
   syncNow(true);
@@ -1312,14 +1505,14 @@ function openSyncHelp(){
     <div class="note ok" style="margin-top:10px;">Once set, every Job, Invoice, Spare Cost &amp; Customer syncs in <strong>1–2 seconds</strong> across Laptop, 2nd PC &amp; Mobile — <strong>even when the Laptop is switched OFF!</strong></div>
   </div>`);
 }
-function saveAdminSettings(){
-  Object.assign(db.settings,{ name:document.getElementById('sName').value.trim(), trn:document.getElementById('sTrn').value.trim(), license:document.getElementById('sLic').value.trim(), address:document.getElementById('sAddr').value.trim(), phone:document.getElementById('sPhone').value.trim(), email:document.getElementById('sEmail').value.trim(), adminPin:document.getElementById('sAPin').value.trim()||'1234', cashierPin:document.getElementById('sCPin').value.trim()||'0000', ghRepo:document.getElementById('sRepo').value.trim() });
+function saveAdminSettings(){ if(!isAdmin()) return toast('Admin only');
+  Object.assign(db.settings,{ name:document.getElementById('sName').value.trim(), trn:document.getElementById('sTrn').value.trim(), license:document.getElementById('sLic').value.trim(), address:document.getElementById('sAddr').value.trim(), phone:document.getElementById('sPhone').value.trim(), email:document.getElementById('sEmail').value.trim(), ghRepo:document.getElementById('sRepo').value.trim() });
   saveDb('Updated company settings'); renderDash(); toast('Settings saved!');
 }
-function downloadJsonBackup(){ dl(`NovastarERP_Backup_${today()}.json`, JSON.stringify(db,null,2), 'application/json'); }
-function restoreJsonBackup(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ db={...JSON.parse(JSON.stringify(DEF)),...JSON.parse(r.result)}; saveDb('Restored JSON backup'); renderDash(); renderAdmin(); toast('Backup restored!'); }catch(e){ toast('Invalid JSON'); } }; r.readAsText(f); ev.target.value=''; }
-function resetDemo(){ if(!confirm('Clear ALL local records on this device? Make sure you downloaded a JSON backup first.')) return; db=JSON.parse(JSON.stringify(DEF)); saveDb('Cleared all data'); renderDash(); renderAdmin(); toast('All data cleared.'); }
-function openPinModal(){ openM('Staff PIN Lock',`<div class="field"><label>PIN (Admin: ${esc(db.settings.adminPin||'1234')} | Cashier: ${esc(db.settings.cashierPin||'0000')})</label><input class="inp num" type="password" id="pinIn"></div>`,`<button class="btn btn-p" onclick="const p=document.getElementById('pinIn').value;if(p===(db.settings.adminPin||'1234')){document.getElementById('roleSel').value='Admin';closeM();toast('Admin unlocked')}else if(p===(db.settings.cashierPin||'0000')){document.getElementById('roleSel').value='Cashier';closeM();go('pos');toast('Cashier unlocked')}else toast('Wrong PIN')">Unlock</button>`); }
+function downloadJsonBackup(){ try{localStorage.setItem('novastar_last_json_bk',String(Date.now()));}catch(e){} dl(`NovastarERP_Backup_${today()}.json`, JSON.stringify(db,null,2), 'application/json'); }
+function restoreJsonBackup(ev){ if(!isAdmin()) return toast('Admin only'); const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ db={...JSON.parse(JSON.stringify(DEF)),...JSON.parse(r.result)}; ensureUsers(); saveDb('Restored JSON backup'); renderDash(); renderAdmin(); toast('Backup restored!'); }catch(e){ toast('Invalid JSON'); } }; r.readAsText(f); ev.target.value=''; }
+function resetDemo(){ if(!isAdmin()) return toast('Admin only'); if(!confirm('Clear ALL local records on this device? Make sure you downloaded a JSON backup first.')) return; {const keep=db.users; db=JSON.parse(JSON.stringify(DEF)); db.users=keep;} saveDb('Cleared all data'); renderDash(); renderAdmin(); toast('All data cleared.'); }
+function openPinModal(){ logout(); }
 
 function checkUpdates(manual){
   const repo=(db.settings.ghRepo||'Novastar-Mobile/novastar-mobile-epr').trim();
@@ -1403,14 +1596,93 @@ function buildDocPrintText(id){
     'Thank you for your business!'
   ].filter(Boolean).join('\n');
 }
+function getBtSerial(){
+  return (window.cordova && window.cordova.plugins && window.cordova.plugins.bluetoothSerial)
+    || window.bluetoothSerial || null;
+}
+function getSavedBtPrinter(){
+  try { return JSON.parse(localStorage.getItem('novastar_bt_printer') || 'null'); }
+  catch(e){ return null; }
+}
+function setSavedBtPrinter(dev){
+  try { localStorage.setItem('novastar_bt_printer', JSON.stringify(dev)); } catch(e){}
+}
+function openBtPrinterPicker(onPicked){
+  const bt = getBtSerial();
+  if(!bt){
+    const cur = getSavedBtPrinter() || { name:'RPP200', address:'', width:58 };
+    openM('Bluetooth Printer (RPP200)', `
+      <div class="note warn">Cordova BluetoothSerial പ്ലഗിൻ ഇല്ലെങ്കിൽ Android-ൽ <strong>RawBT</strong> വഴി പ്രിന്റ് ചെയ്യും.</div>
+      <div class="field"><label>Printer Name</label><input class="inp" id="btN" value="${esc(cur.name||'RPP200')}"></div>
+      <div class="field" style="margin-top:8px;"><label>MAC Address (ഉദാ: DC:0D:30:xx:xx:xx)</label><input class="inp num" id="btA" value="${esc(cur.address||'')}"></div>
+      <div class="field" style="margin-top:8px;"><label>Paper Width</label><select class="sel" id="btW"><option value="58" ${cur.width==58?'selected':''}>58mm (RPP200)</option><option value="80" ${cur.width==80?'selected':''}>80mm</option></select></div>
+    `, `<button class="btn btn-ok" onclick="saveManualBt()">Save Printer</button>`);
+    window._afterBtPick = onPicked || null;
+    return;
+  }
+  bt.list(devices => {
+    const saved = getSavedBtPrinter();
+    const listHtml = (devices||[]).length
+      ? devices.map(d => `<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;">
+          <input type="radio" name="btDev" value="${esc(d.address||d.id||'')}" data-name="${esc(d.name||'Bluetooth Printer')}" ${(saved && saved.address===(d.address||d.id))?'checked':''}>
+          <div><strong>${esc(d.name||'Unknown')}</strong><div class="cs num">${esc(d.address||d.id||'')}</div></div>
+        </label>`).join('')
+      : '<div class="note warn">Paired Bluetooth പ്രിന്ററുകൾ കണ്ടില്ല. ആദ്യം ഫോണിന്റെ Bluetooth Settings-ൽ RPP200 പെയർ ചെയ്യുക.</div>';
+    openM('Select Bluetooth Printer', listHtml, `<button class="btn btn-ok" onclick="confirmBtDevice()">Use Selected</button>`);
+    window._afterBtPick = onPicked || null;
+  }, err => toast('BT list error: ' + err));
+}
+function saveManualBt(){
+  const dev = {
+    name: document.getElementById('btN').value.trim() || 'RPP200',
+    address: document.getElementById('btA').value.trim(),
+    width: +document.getElementById('btW').value || 58
+  };
+  setSavedBtPrinter(dev);
+  closeM();
+  toast('Saved ' + dev.name);
+  if(window._afterBtPick){ const cb = window._afterBtPick; window._afterBtPick = null; cb(dev); }
+}
+function confirmBtDevice(){
+  const el = document.querySelector('input[name="btDev"]:checked');
+  if(!el) return toast('ഒരു പ്രിന്റർ തിരഞ്ഞെടുക്കുക');
+  const dev = { name: el.dataset.name, address: el.value, width: 58 };
+  setSavedBtPrinter(dev);
+  closeM();
+  toast('Connected to ' + dev.name);
+  if(window._afterBtPick){ const cb = window._afterBtPick; window._afterBtPick = null; cb(dev); }
+}
+function fallbackRawBt(escPayload){
+  const b64 = b64Bytes(escPayload);
+  if(!b64) return toast('Print encode failed');
+  window.location.href = 'rawbt:base64,' + b64;
+  toast('Sending to RawBT...');
+}
 function rawBtPrint(customText){
   const txt = customText || currentPrintText();
   if(!txt) return toast('Nothing to print');
-  const b64 = b64Bytes(toEscPosText(txt));
-  if(!b64) return toast('Print encode failed');
-  // Launches RawBT Android Bluetooth thermal print app directly
-  window.location.href = 'rawbt:base64,' + b64;
-  toast('Sending to Bluetooth Thermal (RawBT)...');
+  const payload = toEscPosText(txt);
+  const bt = getBtSerial();
+  const saved = getSavedBtPrinter();
+
+  if(bt && saved && saved.address){
+    toast('Connecting to ' + (saved.name || 'RPP200') + '...');
+    bt.connect(saved.address, () => {
+      bt.write(payload, () => {
+        toast('Printed via Bluetooth!');
+        setTimeout(() => bt.disconnect(()=>{} , ()=>{}), 400);
+      }, err => {
+        toast('BT write failed, trying RawBT...');
+        bt.disconnect(()=>{} , ()=>{});
+        fallbackRawBt(payload);
+      });
+    }, err => {
+      toast('BT connect failed, trying RawBT...');
+      fallbackRawBt(payload);
+    });
+    return;
+  }
+  fallbackRawBt(payload);
 }
 async function sharePrint(title, customText){
   const txt = customText || currentPrintText();
@@ -1425,6 +1697,38 @@ async function sharePrint(title, customText){
   toast('Copied — paste in Printer / PDF / WhatsApp app');
 }
 
+/* ---------- SERVER BACKUP CENTER ---------- */
+async function loadServerBackups(){
+  const info=document.getElementById('bkInfo'), body=document.getElementById('bkBody'); if(!info) return;
+  const base=getSyncCfg().lanUrl; if(!base){ body.innerHTML=''; return; }
+  try{
+    const r=await (await fetch(base+'/api/backups',{cache:'no-store',headers:tokHdr()})).json();
+    info.className='note ok'; info.innerHTML='Folder: <code>'+esc(r.dir)+'</code> • '+r.backups.length+' backup(s)';
+    body.innerHTML=r.backups.map(b=>`<tr><td class="num" style="font-size:11px;">${esc(b.name)}</td><td class="num" style="font-size:11px;">${esc(b.time.replace('T',' '))}</td><td class="tr num">${(b.size/1024).toFixed(0)} KB</td><td class="tr" style="white-space:nowrap;"><a class="btn btn-o btn-sm" href="${esc(base)}/api/backup/${encodeURIComponent(b.name)}?token=${encodeURIComponent(getSyncCfg().lanToken)}">Download</a> <button class="btn btn-d btn-sm" onclick="restoreServerBackup('${esc(b.name)}')">Restore</button></td></tr>`).join('');
+  }catch(e){ info.className='note warn'; info.textContent='PC server not reachable at '+base; body.innerHTML=''; }
+}
+async function createServerBackup(){
+  const base=getSyncCfg().lanUrl; if(!base) return toast('Server backups need the PC app / LAN URL');
+  try{ const r=await (await fetch(base+'/api/backup',{method:'POST',headers:tokHdr()})).json(); toast(r.ok?'Backup created: '+r.name:'Backup failed'); loadServerBackups(); }catch(e){ toast('Server not reachable'); }
+}
+async function restoreServerBackup(name){
+  if(!confirm('Restore '+name+'?\nCurrent data is backed up first, then replaced by this backup.')) return;
+  const base=getSyncCfg().lanUrl;
+  try{
+    const r=await (await fetch(base+'/api/restore',{method:'POST',headers:{'Content-Type':'application/json',...tokHdr()},body:JSON.stringify({name})})).json();
+    if(!r.ok) return toast('Restore failed');
+    const d=await (await fetch(base+'/api/data',{cache:'no-store',headers:tokHdr()})).json();
+    db={...JSON.parse(JSON.stringify(DEF)),...d}; try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}catch(e){}
+    renderDash(); renderAdmin(); toast('Restored '+name);
+  }catch(e){ toast('Restore error'); }
+}
+function backupReminder(){
+  try{
+    const last=Number(localStorage.getItem('novastar_last_json_bk')||0);
+    if(db.docs.length && Date.now()-last>7*864e5) setTimeout(()=>toast('⚠ No JSON backup in 7+ days — Admin → Download JSON Backup'),2500);
+  }catch(e){}
+}
+
 /* ---------- CAMERA SCANNER ---------- */
 function openCamScan(){
   openM('Camera IMEI / Barcode Scanner',`<video id="cv" autoplay playsinline style="width:100%;max-height:240px;border-radius:8px;background:#0b1220;"></video><div id="cm" class="cs" style="margin-top:6px;">Point at barcode/IMEI...</div><div style="display:flex;gap:6px;margin-top:8px;"><input class="inp num" id="mf" placeholder="Or type IMEI..."><button class="btn btn-p btn-sm" onclick="const c=document.getElementById('mf').value;document.getElementById('posScan').value=c;document.getElementById('posScan').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));closeM();">Use</button></div>`,`<button class="btn btn-o" onclick="closeM()">Close</button>`);
@@ -1434,7 +1738,8 @@ function openCamScan(){
 }
 function stopCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
 
-renderDash();
+initAuth(); renderDash(); backupReminder();
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
