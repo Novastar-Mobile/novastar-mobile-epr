@@ -1,0 +1,8 @@
+{
+  "appId": "ae.novastarmobile.erp",
+  "appName": "NOVASTAR MOBILE",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

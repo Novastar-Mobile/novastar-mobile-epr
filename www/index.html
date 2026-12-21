@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NOVASTAR MOBILE ERP — UAE VAT, IMEI, Repairs & E-Invoice</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar: #0f172a;
+    --sidebar-hover: #1e293b;
+    --sidebar-active: #2563eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --info-bg: #eff6ff;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 256px;
+    background: var(--sidebar);
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 40;
+    transition: transform .2s ease;
+  }
+  .brand {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid #1e293b;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #059669);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+  .brand-text h1 { color: #fff; font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+  .brand-text span { color: #94a3b8; font-size: 11px; display: block; margin-top: 2px; }
+  .nav { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .nav-group {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .07em;
+    color: #64748b; padding: 10px 12px 4px; font-weight: 700;
+  }
+  .nav-btn {
+    width: 100%; border: none; background: transparent; color: #cbd5e1;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    font-size: 13px; font-weight: 500; transition: background .15s, color .15s;
+  }
+  .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-btn.active { background: var(--sidebar-active); color: #fff; }
+  .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-footer {
+    padding: 12px 14px; border-top: 1px solid #1e293b;
+    font-size: 11px; color: #94a3b8;
+  }
+  .compliance-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(5,150,105,.18); color: #6ee7b7;
+    padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 10.5px;
+    margin-bottom: 5px;
+  }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 11px 20px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; position: sticky; top: 0; z-index: 30;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .menu-toggle {
+    display: none; border: 1px solid var(--border); background: var(--surface);
+    padding: 7px 10px; border-radius: 8px; cursor: pointer; color: var(--text); font-weight: 700;
+  }
+  .topbar h2 { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .content { padding: 18px 20px 90px; max-width: 1400px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Mobile Bottom Nav */
+  .mob-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #ffffff; border-top: 1px solid var(--border);
+    z-index: 45; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around; align-items: center;
+    box-shadow: 0 -2px 10px rgba(15,23,42,.08);
+  }
+  .mob-nav button {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px; cursor: pointer;
+    min-width: 58px;
+  }
+  .mob-nav button.active { color: var(--primary); background: var(--info-bg); }
+  .mob-nav svg { width: 18px; height: 18px; }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 14.5px; font-weight: 700; }
+  .card-sub { font-size: 12px; color: var(--muted); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  .kpi-value { font-size: 20px; font-weight: 800; margin-top: 5px; }
+  .kpi-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .kpi-note.good { color: var(--success); font-weight: 600; }
+  .kpi-note.warn { color: var(--warning); font-weight: 600; }
+  .kpi-note.purple { color: var(--purple); font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 13px; border-radius: 8px; font-weight: 600; font-size: 12.5px;
+    cursor: pointer; border: 1px solid transparent; transition: all .15s; white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+
+  /* Inputs */
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 600; color: #334155; }
+  .input, .select, .textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 7px; background: #fff; color: var(--text); outline: none;
+    min-height: 36px;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .textarea { resize: vertical; min-height: 64px; }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 8px 9px; background: #f8fafc; color: #475569;
+    font-weight: 600; font-size: 11.5px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-green { background: var(--success-bg); color: var(--success); }
+  .badge-amber { background: var(--warning-bg); color: var(--warning); }
+  .badge-red { background: var(--danger-bg); color: var(--danger); }
+  .badge-blue { background: var(--info-bg); color: var(--primary); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-slate { background: #f1f5f9; color: #475569; }
+
+  .pos-summary {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+    padding: 12px 15px; max-width: 380px; margin-left: auto;
+  }
+  .sum-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+  .sum-row.total { border-top: 2px solid var(--border); margin-top: 6px; padding-top: 8px; font-size: 16.5px; font-weight: 800; color: var(--primary); }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; overflow-x: auto; }
+  .tab-btn {
+    border: none; background: transparent; padding: 8px 12px; cursor: pointer;
+    font-weight: 600; font-size: 12.5px; color: var(--muted); white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .chart-box { position: relative; height: 210px; display: flex; align-items: flex-end; gap: 16px; padding: 14px 8px 26px; border-bottom: 1px solid var(--border); }
+  .chart-group { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; position: relative; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100%; width: 100%; justify-content: center; }
+  .bar { width: 22px; max-width: 40%; border-radius: 4px 4px 0 0; min-height: 3px; }
+  .bar.sales { background: #2563eb; }
+  .bar.purch { background: #059669; }
+  .chart-label { position: absolute; bottom: -21px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  .notice {
+    background: var(--info-bg); border: 1px solid #bfdbfe; color: #1e3a8a;
+    border-radius: 8px; padding: 10px 13px; font-size: 12px; margin-bottom: 12px;
+  }
+  .notice.warn { background: var(--warning-bg); border-color: #fde68a; color: #78350f; }
+  .notice.ok { background: var(--success-bg); border-color: #a7f3d0; color: #065f46; }
+
+  .dropzone {
+    border: 2px dashed #94a3b8; border-radius: 10px; padding: 24px 16px;
+    text-align: center; background: #f8fafc; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover { border-color: var(--primary); background: var(--info-bg); }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,.58);
+    z-index: 100; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(15,23,42,.28); }
+  .modal.wide { max-width: 880px; }
+  .modal-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 2; }
+  .modal-head h3 { font-size: 14.5px; font-weight: 700; }
+  .modal-body { padding: 16px; }
+  .modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: #f8fafc; position: sticky; bottom: 0; }
+
+  .toast {
+    position: fixed; bottom: 76px; right: 16px; background: #0f172a; color: #fff;
+    padding: 10px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,.22); z-index: 200; opacity: 0; transform: translateY(10px);
+    transition: all .2s ease; pointer-events: none; max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Printable Previews */
+  .inv-preview { border: 1px solid #cbd5e1; padding: 22px; background: #fff; color: #0f172a; border-radius: 6px; }
+  .inv-preview.t80 { max-width: 315px; margin: 0 auto; padding: 12px; font-family: 'Courier New', monospace; font-size: 11.5px; }
+  .inv-preview.t58 { max-width: 230px; margin: 0 auto; padding: 8px; font-family: 'Courier New', monospace; font-size: 10px; line-height: 1.35; }
+  .inv-top { display: flex; justify-content: space-between; gap: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
+  .inv-badge { font-size: 17px; font-weight: 800; color: #1d4ed8; letter-spacing: .03em; text-align: right; }
+  .code-block {
+    background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    overflow-x: auto; white-space: pre; max-height: 340px; overflow-y: auto;
+  }
+
+  .overlay-mob { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 35; }
+  .overlay-mob.open { display: block; }
+
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; }
+    .mob-nav { display: flex; }
+    .content { padding: 12px 12px 86px; }
+    .topbar { padding: 10px 12px; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .pos-summary { max-width: 100%; }
+    .inv-top { flex-direction: column; }
+    .inv-badge { text-align: left; }
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr; }
+    .hide-xs { display: none; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: fixed; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay-mob" id="mobOverlay" onclick="toggleSidebar(false)"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <img src="data:image/jpeg;base64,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" alt="NOVASTAR MOBILE" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid #334155;">
+    <div class="brand-text">
+      <h1 id="sideCompany">NOVASTAR MOBILE</h1>
+      <span>v3.0 • Abu Dhabi ERP</span>
+    </div>
+  </div>
+  <nav class="nav" id="navMenu">
+    <div class="nav-group">Sales & Billing</div>
+    <button class="nav-btn active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" data-view="pos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      POS / Tax Invoice
+    </button>
+    <button class="nav-btn" data-view="invoices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      Invoices & Credit Notes
+    </button>
+
+    <div class="nav-group">Mobile Shop Ops</div>
+    <button class="nav-btn" data-view="inventory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      Phones, IMEI & Zebra
+    </button>
+    <button class="nav-btn" data-view="repairs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Repair Job Cards
+    </button>
+    <button class="nav-btn" data-view="buyback">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      Used Buyback / Trade-In
+    </button>
+    <button class="nav-btn" data-view="purchases">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      Purchases (Stock-In)
+    </button>
+
+    <div class="nav-group">Accounts, Tax & Sync</div>
+    <button class="nav-btn" data-view="contacts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Customers & Suppliers
+    </button>
+    <button class="nav-btn" data-view="expenses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Expenses & Z-Report
+    </button>
+        <button class="nav-btn" data-view="vat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      VAT 201 & Profit/Loss
+    </button>
+    <button class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings, ASP & Updates
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="compliance-pill">● PINT AE • v3.0</div>
+    <div>PC + Mobile • A4 / 80mm / 58mm / Zebra</div>
+    <div style="margin-top:3px;">TRN: <span id="sideTRN">100456789000003</span></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Menu">☰</button>
+      <h2 id="pageTitle">Dashboard</h2>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge badge-slate hide-xs" id="todayBadge"></span>
+      <span class="badge badge-slate hide-xs" id="syncBadge" title="LAN sync status">● Local</span>
+      <select class="select" id="roleBadge" style="width:auto;min-height:30px;padding:3px 8px;font-size:12px;" onchange="onRoleChange()">
+        <option value="Admin">Admin</option>
+        <option value="Cashier">Cashier</option>
+        <option value="Technician">Technician</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="openPinLockModal()" title="PIN Lock">Lock</button>
+      <button class="btn btn-primary btn-sm" onclick="switchView('pos')">+ New Bill</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="notice">
+        <strong>Mobile Shop Edition v2.0 (Offline + LAN Ready):</strong> Works on Windows PC and Mobile Phones. Includes IMEI/Serial tracking, Repair Job Cards, Used Phone Buyback, and 4 print modes (<strong>A4 Normal</strong>, <strong>80mm Thermal</strong>, <strong>58mm Mini Thermal</strong>, <strong>Zebra ZPL Barcode</strong>).
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Net Sales (Incl. VAT)</div>
+          <div class="kpi-value num" id="kpiSales">AED 0.00</div>
+          <div class="kpi-note good" id="kpiSalesCount">0 invoices</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gross Profit (Est.)</div>
+          <div class="kpi-value num" id="kpiProfit">AED 0.00</div>
+          <div class="kpi-note" id="kpiRepairRev">Repairs: AED 0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Net VAT Payable</div>
+          <div class="kpi-value num" id="kpiNetVat">AED 0.00</div>
+          <div class="kpi-note" id="kpiOutInNote">Out: 0 | In: 0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Active Repair Jobs</div>
+          <div class="kpi-value num" id="kpiRepairs">0</div>
+          <div class="kpi-note purple" id="kpiLowStockNote">0 low stock items</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Sales vs. Purchases (AED)</div><div class="card-sub">Monthly cashflow overview</div></div>
+            <div class="legend"><span><i style="background:#2563eb"></i>Sales</span><span><i style="background:#059669"></i>Purchases</span></div>
+          </div>
+          <div class="chart-box" id="salesChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Recent Bills & Repairs</div><div class="card-sub">Quick warranty & IMEI lookup</div></div>
+            <button class="btn btn-outline btn-sm" onclick="switchView('invoices')">All Invoices</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Doc #</th><th>Customer</th><th>IMEI / Info</th><th class="text-right">Total</th></tr></thead>
+              <tbody id="recentInvBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Quick Warranty & IMEI Lookup</div><div class="card-sub">Enter a 15-digit IMEI to check sales invoice, warranty validity & repair history</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input num" id="warrantyImeiInput" placeholder="Enter IMEI (e.g. 358912098765432)" style="flex:1;min-width:200px;">
+          <button class="btn btn-primary" onclick="lookupWarranty()">Check IMEI / Warranty</button>
+        </div>
+        <div id="warrantyResult" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- POS / TAX INVOICE -->
+    <section class="view" id="view-pos">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Create UAE Tax Invoice / Mobile POS Bill</div>
+            <div class="card-sub">Bilingual header (Tax Invoice / فاتورة ضريبية) • Supports IMEI, Warranty & Margin Scheme</div>
+          </div>
+          <select class="select" id="invDocType" style="width:auto;">
+            <option value="Full Tax Invoice">Full Tax Invoice (B2B)</option>
+            <option value="Simplified Tax Invoice">Simplified Tax Invoice (POS)</option>
+          </select>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="field"><label>Invoice #</label><input class="input num" id="invNumber" readonly></div>
+          <div class="field"><label>Issue Date</label><input class="input" type="date" id="invDate"></div>
+          <div class="field"><label>Supply Date</label><input class="input" type="date" id="invSupplyDate"></div>
+          <div class="field"><label>Payment Method</label>
+            <select class="select" id="invPayment"><option>Cash</option><option>Card (POS)</option><option>Tabby / Tamara</option><option>Bank Transfer</option><option>Credit</option></select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="field"><label>Customer</label><select class="select" id="invCustomer" onchange="fillCustomerDetails()"></select></div>
+          <div class="field"><label>Buyer TRN (15 digits for B2B)</label><input class="input num" id="invCustTRN" maxlength="15" placeholder="100234567800003"></div>
+          <div class="field"><label>Emirate</label>
+            <select class="select" id="invEmirate"><option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Ras Al Khaimah</option><option>Fujairah</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+          <input class="input" id="barcodeScan" placeholder="Scan Barcode / IMEI / type model & press Enter..." style="flex:1;min-width:190px;">
+          <button class="btn btn-purple btn-sm" onclick="openCameraScanner('pos')">📷 Scan</button>
+          <button class="btn btn-outline btn-sm" onclick="addLineItem()">+ Line</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="invReverseCharge" onchange="recalcPOS()"> Reverse Charge
+          </label>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:190px;">Device / Item</th>
+                <th style="min-width:140px;">IMEI / Serial</th>
+                <th style="width:92px;">Warranty</th>
+                <th style="width:62px;" class="text-right">Qty</th>
+                <th style="width:95px;" class="text-right">Price</th>
+                <th style="width:78px;" class="text-right">Disc</th>
+                <th style="width:118px;">VAT</th>
+                <th style="width:95px;" class="text-right">Total</th>
+                <th style="width:38px;"></th>
+              </tr>
+            </thead>
+            <tbody id="posLinesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <div class="field">
+            <label>Invoice Notes / Return Policy</label>
+            <textarea class="textarea" id="invNotes" placeholder="Check device physically before leaving. Warranty covers manufacturer defects only (no liquid/physical damage)."></textarea>
+            <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="saveInvoice('save')">Save Bill</button>
+              <button class="btn btn-primary" onclick="saveInvoice('a4')">Save & A4 Print</button>
+              <button class="btn btn-outline" onclick="saveInvoice('t80')">80mm Thermal</button>
+              <button class="btn btn-outline" onclick="saveInvoice('t58')">58mm Mini</button>
+              <button class="btn btn-outline" onclick="resetPOS()">Clear</button>
+            </div>
+          </div>
+          <div class="pos-summary">
+            <div class="sum-row"><span>Subtotal (Excl. VAT)</span><span class="num" id="posSub">AED 0.00</span></div>
+            <div class="sum-row"><span>Discount</span><span class="num" id="posDisc">AED 0.00</span></div>
+            <div class="sum-row"><span>Taxable Amount</span><span class="num" id="posTaxable">AED 0.00</span></div>
+            <div class="sum-row"><span>Total VAT</span><span class="num" id="posVat">AED 0.00</span></div>
+            <div class="sum-row total"><span>Grand Total</span><span class="num" id="posGrand">AED 0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVOICES & CREDIT NOTES -->
+    <section class="view" id="view-invoices">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Invoices & Credit Notes</div><div class="card-sub">Print on A4, 80mm, or 58mm • Export PINT AE XML • Issue linked Credit Notes</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="input" id="invSearch" placeholder="Search doc #, customer or IMEI..." style="width:220px;" oninput="renderInvoices()">
+            <select class="select" id="invFilterType" style="width:150px;" onchange="renderInvoices()">
+              <option value="all">All Docs</option>
+              <option value="Full Tax Invoice">Full Tax Invoice</option>
+              <option value="Simplified Tax Invoice">Simplified POS</option>
+              <option value="Credit Note">Credit Notes</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Doc #</th><th>Date</th><th>Customer</th><th>Type</th><th>IMEI</th><th class="text-right">VAT</th><th class="text-right">Total</th><th class="text-right">Print / Actions</th></tr></thead>
+            <tbody id="invoicesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHONES, IMEI & ZEBRA -->
+    <section class="view" id="view-inventory">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Phones, Accessories, IMEI & Zebra Labels</div><div class="card-sub">Tracks Brand, Storage, Condition, HS Code & prints Zebra ZPL barcode labels</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="input" id="prodSearch" placeholder="Search model, IMEI, SKU, brand..." style="width:220px;" oninput="renderInventory()">
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Add Phone / Item</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SKU / Barcode</th><th>Model & Specs</th><th>IMEI / Serial</th><th>Cond.</th><th class="text-right">Cost</th><th class="text-right">Price</th><th class="text-right">Stock</th><th class="text-right">Actions</th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPAIR JOB CARDS -->
+    <section class="view" id="view-repairs">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Mobile Repair / Service Job Cards</div><div class="card-sub">Track received devices, faults, technician status, print slips & convert to Tax Invoice</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openRepairModal()">+ New Repair Job</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Job #</th><th>Customer</th><th>Device & IMEI</th><th>Fault</th><th>Status</th><th class="text-right">Est./Total</th><th class="text-right">Actions</th></tr></thead>
+            <tbody id="repairsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- USED PHONE BUYBACK / TRADE-IN -->
+    <section class="view" id="view-buyback">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Used Phone Buyback & Trade-In Register</div><div class="card-sub">Log customer ID ref & IMEI for used device purchases (supports UAE Profit Margin Scheme tracking)</div></div>
+          <button class="btn btn-purple btn-sm" onclick="openBuybackModal()">+ Record Buyback</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Seller / ID Ref</th><th>Device & IMEI</th><th>Condition</th><th class="text-right">Buy Price</th><th class="text-right">Target Sell</th><th class="text-right">Est. Margin</th></tr></thead>
+            <tbody id="buybackBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PURCHASES -->
+    <section class="view" id="view-purchases">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Purchases & Stock-In Bills</div><div class="card-sub">Auto-updates inventory quantity and Input VAT for Form 201</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openPurchaseModal()">+ Record Purchase</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bill #</th><th>Date</th><th>Supplier</th><th>Item & Qty</th><th class="text-right">Input VAT</th><th class="text-right">Total</th></tr></thead>
+            <tbody id="purchasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="view" id="view-contacts">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Customers & Suppliers Directory</div><div class="card-sub">15-digit UAE TRN, Emirates & Peppol Participant IDs</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openContactModal()">+ Add Contact</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabCust" onclick="setContactTab('customer')">Customers</button>
+          <button class="tab-btn" id="tabSupp" onclick="setContactTab('supplier')">Suppliers</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Legal Name</th><th>TRN</th><th>Emirate</th><th>Phone / Email</th><th>Peppol ID</th><th class="text-right">Actions</th></tr></thead>
+            <tbody id="contactsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VAT 201 & PROFIT/LOSS -->
+    <section class="view" id="view-vat">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabVat201" onclick="showTaxTab('vat201')">UAE VAT Return (Form 201)</button>
+        <button class="tab-btn" id="tabPL" onclick="showTaxTab('pl')">Profit & Loss Summary</button>
+      </div>
+      <div class="card" id="vat201Card">
+        <div class="card-header">
+          <div><div class="card-title">UAE VAT Return Summary (FTA Form 201 Format)</div><div class="card-sub">Auto-calculated from invoices, credit notes & purchases</div></div>
+          <button class="btn btn-outline btn-sm" onclick="exportVatCSV()">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Box / Emirate</th><th class="text-right">Amount (AED)</th><th class="text-right">VAT (AED)</th><th class="text-right">Adjustments</th></tr></thead>
+            <tbody id="vatReturnBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" id="plCard" style="display:none;">
+        <div class="card-header">
+          <div><div class="card-title">Business Profit & Loss Summary (Excl. VAT)</div><div class="card-sub">Live margin estimate across phone sales, accessories & repairs</div></div>
+        </div>
+        <div id="plBody"></div>
+      </div>
+    </section>
+
+    <!-- ZONIX BACKUP IMPORT -->
+    <section class="view" id="view-zonix">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Zonix Software Data Import & Migration</div>
+            <div class="card-sub">Upload CSV, TSV, or JSON exported from Zonix to bring products, stock, IMEIs & customers into this app</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="downloadSampleZonixCsv()">Download Sample CSV Template</button>
+        </div>
+        <div class="notice warn">
+          <strong>Important about Zonix <code>.bak</code> / SQL backups:</strong> Proprietary binary database backups (like MS SQL <code>.bak</code>) cannot be read directly inside a browser. First export your <em>Item Master / Stock List</em> or <em>Customer List</em> from Zonix (or SQL Server Management Studio) as <strong>CSV / Excel (CSV UTF-8)</strong>, then upload it below.
+        </div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="field">
+            <label>1. What data are you importing?</label>
+            <select class="select" id="zonixTarget">
+              <option value="products">Products / Stock / IMEI List</option>
+              <option value="contacts">Customers / Suppliers (TRN)</option>
+              <option value="json">Full ERP Backup (.JSON)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>2. Import Mode</label>
+            <select class="select" id="zonixMode">
+              <option value="merge">Merge (Add new & keep existing)</option>
+              <option value="replace">Replace current list</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>3. Choose File</label>
+            <input class="input" type="file" id="zonixFile" accept=".csv,.tsv,.txt,.json" onchange="handleZonixFile(event)">
+          </div>
+        </div>
+        <div id="zonixPreviewArea"></div>
+      </div>
+    </section>
+
+    <!-- EXPENSES & DAY CLOSING (Z-REPORT) -->
+    <section class="view" id="view-expenses">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Day Closing / Cash Register (Z-Report)</div>
+              <div class="card-sub">Today's sales by payment method & expected cash drawer balance</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="printZReport()">Print Z-Report</button>
+          </div>
+          <div class="field" style="margin-bottom:10px;max-width:220px;">
+            <label>Opening Cash in Drawer (AED)</label>
+            <input class="input num" type="number" step="0.01" id="zOpenCash" value="500" oninput="renderExpensesAndZ()">
+          </div>
+          <div id="zReportSummary"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Shop Expenses & Staff Salary</div>
+              <div class="card-sub">Deducted automatically from Gross Profit to show Net Profit</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openExpenseModal()">+ Add Expense</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="text-right">Amount</th><th class="text-right"></th></tr></thead>
+              <tbody id="expensesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS, ASP & UPDATES -->
+    <section class="view" id="view-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Company, Printer & Tax Settings</div><div class="card-sub">Shown on A4, 80mm, 58mm, Repair Slips & PINT AE XML</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="field"><label>Legal Company Name</label><input class="input" id="setName"></div>
+            <div class="grid-2">
+              <div class="field"><label>15-digit UAE TRN</label><input class="input num" id="setTRN" maxlength="15"></div>
+              <div class="field"><label>Trade License #</label><input class="input" id="setLicense"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Emirate</label>
+                <select class="select" id="setEmirate"><option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Ras Al Khaimah</option><option>Fujairah</option></select>
+              </div>
+              <div class="field"><label>Invoice Prefix</label><input class="input" id="setPrefix"></div>
+            </div>
+            <div class="field"><label>Full Address</label><input class="input" id="setAddress"></div>
+            <div class="grid-2">
+              <div class="field"><label>Phone</label><input class="input" id="setPhone"></div>
+              <div class="field"><label>Email</label><input class="input" id="setEmail"></div>
+            </div>
+            <div class="field"><label>Peppol Participant ID</label><input class="input" id="setPeppol" placeholder="0235:1004567890"></div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save Company Settings</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Future Updates, ASP API & Backup</div><div class="card-sub">Schema v2.0.0 — Ready for seamless future upgrades</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
+            <div class="grid-2">
+              <div class="field"><label>E-Invoice ASP Environment</label>
+                <select class="select" id="aspEnv"><option value="sandbox">Sandbox (Testing)</option><option value="production">Production (Live)</option></select>
+              </div>
+              <div class="field"><label>ASP Provider Name</label><input class="input" id="aspName" placeholder="e.g. Flick / Pagero / ClearTax"></div>
+            </div>
+            <div class="field"><label>ASP API Endpoint (for future backend sync)</label><input class="input" id="aspUrl" placeholder="https://api.your-asp.ae/v1/pint-ae/invoices"></div>
+            <div class="grid-2">
+              <div class="field"><label>Admin PIN (Settings / Profit)</label><input class="input num" id="setAdminPin" maxlength="6" placeholder="1234"></div>
+              <div class="field"><label>Cashier PIN (POS / Bills)</label><input class="input num" id="setCashierPin" maxlength="6" placeholder="0000"></div>
+            </div>
+            <div class="field"><label>GitHub Repo for Auto-Updates (e.g. myuser/novastar-mobile-erp)</label><input class="input" id="setGhRepo" placeholder="username/novastar-mobile-erp"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="saveAspConfig()">Save ASP, PIN & Update Repo</button>
+              <button class="btn btn-primary btn-sm" onclick="checkGithubUpdate(true)">Check for Updates (v3.0.0)</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-success btn-sm" onclick="exportBackup()">Download JSON Backup</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">Restore JSON Backup<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)"></label>
+            <button class="btn btn-danger btn-sm" onclick="openResetModal()">Reset Demo</button>
+          </div>
+          <div class="notice ok">
+            <strong>Future Update-Safe:</strong> When a newer version of this app is released, your data is preserved via <code>schemaVersion: 2</code> JSON backups. Simply replace the HTML/EXE file and keep your <code>erp_data.db</code> (or JSON backup).
+          </div>
+          <div style="font-size:12px;color:#334155;">
+            <strong>Printer Tips:</strong><br>
+            • <strong>Normal A4 / 80mm / 58mm Thermal:</strong> Select your printer in the browser print dialog & set Paper Size to A4, 80mm, or 58mm (Margins: None).<br>
+            • <strong>Zebra Barcode Printer:</strong> Open <em>Phones, IMEI & Zebra</em> → click <em>ZPL</em> → paste into Zebra Setup Utilities (<code>PrnUtils.exe</code>).<br>
+            • <strong>Mobile Phone Access:</strong> Connect phone to the same shop Wi-Fi and open <code>http://&lt;PC-LAN-IP&gt;:8080</code> (via <code>start_lan_server.bat</code>).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mob-nav no-print" id="mobNav">
+  <button class="active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Home</button>
+  <button data-view="pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Bill</button>
+  <button data-view="inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>IMEI</button>
+  <button data-view="repairs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Repair</button>
+  <button data-view="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/></svg>Bills</button>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'novastar_mobile_erp_v3_0';
+
+const DEFAULT_DATA = {
+  schemaVersion: 2,
+  settings: {
+    name: 'NOVASTAR MOBILE',
+    trn: '100456789000003',
+    license: 'CN-4918204',
+    emirate: 'Abu Dhabi',
+    address: 'Behind Eldorado Building, Electra Street, Abu Dhabi, UAE',
+    phone: '+971 56 632 3973',
+    email: 'novastarmobiles@gmail.com',
+    prefix: 'NSM-2026-',
+    peppol: '0235:1004567890',
+    nextInvNum: 2004,
+    nextJobNum: 503,
+    aspEnv: 'sandbox',
+    aspName: '',
+    aspUrl: ''
+  },
+  contacts: [
+    { id:'c1', type:'customer', name:'Walk-in Customer', trn:'', emirate:'Abu Dhabi', phone:'-', email:'-', address:'Counter', peppol:'' },
+    { id:'c2', type:'customer', name:'Emirates Telecom Trading LLC', trn:'100345678900003', emirate:'Abu Dhabi', phone:'+971 2 444 9081', email:'accounts@emtel.ae', address:'Electra St, Abu Dhabi', peppol:'0235:1003456789' },
+    { id:'c3', type:'customer', name:'Rashid Al Mansoori', trn:'', emirate:'Dubai', phone:'+971 50 778 2210', email:'rashid@example.ae', address:'Al Barsha, Dubai', peppol:'' },
+    { id:'s1', type:'supplier', name:'Gulf Mobile Distribution LLC', trn:'100112233400003', emirate:'Dubai', phone:'+971 4 221 9900', email:'sales@gulfmob.ae', address:'Deira Mobile Market, Dubai', peppol:'0235:1001122334' }
+  ],
+  products: [
+    { id:'p1', sku:'IP16P-256-BLK', barcode:'195949001122', brand:'Apple', name:'iPhone 16 Pro 256GB Black Titanium', imei:'358912098765432', cond:'Brand New', hs:'85171300', cost:3850, price:4299, vat:'5', warranty:'12 Months', stock:6, reorder:2 },
+    { id:'p2', sku:'S25U-512-GRY', barcode:'880609511223', brand:'Samsung', name:'Galaxy S25 Ultra 512GB Titanium Gray', imei:'354120998877661', cond:'Brand New', hs:'85171300', cost:4100, price:4599, vat:'5', warranty:'12 Months', stock:3, reorder:2 },
+    { id:'p3', sku:'IP14P-128-USED', barcode:'194253009988', brand:'Apple', name:'iPhone 14 Pro 128GB Deep Purple (A+)', imei:'356781002233445', cond:'Used', hs:'85171300', cost:1950, price:2350, vat:'5', warranty:'3 Months', stock:1, reorder:1 },
+    { id:'p4', sku:'ACC-20W-CHG', barcode:'6291041002011', brand:'Anker', name:'Anker 20W USB-C Fast Charger', imei:'', cond:'Accessory', hs:'85044090', cost:32, price:59, vat:'5', warranty:'6 Months', stock:24, reorder:8 },
+    { id:'p5', sku:'ACC-TG-IP16', barcode:'6291041009912', brand:'Generic', name:'9H Tempered Glass (iPhone 16 Series)', imei:'', cond:'Accessory', hs:'70071900', cost:6, price:25, vat:'5', warranty:'No Warranty', stock:5, reorder:15 }
+  ],
+  invoices: [
+    {
+      id:'i1', number:'NSM-2026-2001', date:'2026-12-10', supplyDate:'2026-12-10',
+      type:'Full Tax Invoice', payment:'Bank Transfer', customerId:'c2',
+      customerName:'Emirates Telecom Trading LLC', customerTRN:'100345678900003',
+      emirate:'Abu Dhabi', reverseCharge:false, notes:'UAE Official Warranty',
+      items:[{ productId:'p1', name:'iPhone 16 Pro 256GB Black Titanium', imei:'358912098765432', warranty:'12 Months', hs:'85171300', qty:1, cost:3850, price:4299, discount:99, vat:'5' }],
+      subtotal:4299, discount:99, taxable:4200, vatTotal:210, grandTotal:4410
+    },
+    {
+      id:'i2', number:'NSM-2026-2002', date:'2026-12-16', supplyDate:'2026-12-16',
+      type:'Simplified Tax Invoice', payment:'Card (POS)', customerId:'c3',
+      customerName:'Rashid Al Mansoori', customerTRN:'',
+      emirate:'Dubai', reverseCharge:false, notes:'Counter sale',
+      items:[
+        { productId:'p4', name:'Anker 20W USB-C Fast Charger', imei:'', warranty:'6 Months', hs:'85044090', qty:2, cost:32, price:59, discount:0, vat:'5' },
+        { productId:'p5', name:'9H Tempered Glass (iPhone 16 Series)', imei:'', warranty:'No Warranty', hs:'70071900', qty:2, cost:6, price:25, discount:0, vat:'5' }
+      ],
+      subtotal:168, discount:0, taxable:168, vatTotal:8.4, grandTotal:176.4
+    },
+    {
+      id:'i3', number:'NSM-2026-2003', date:'2026-12-19', supplyDate:'2026-12-19',
+      type:'Simplified Tax Invoice', payment:'Cash', customerId:'c1',
+      customerName:'Walk-in Customer', customerTRN:'',
+      emirate:'Abu Dhabi', reverseCharge:false, notes:'Used device sale',
+      items:[{ productId:'p3', name:'iPhone 14 Pro 128GB Deep Purple (A+)', imei:'356781002233445', warranty:'3 Months', hs:'85171300', qty:1, cost:1950, price:2350, discount:50, vat:'5' }],
+      subtotal:2350, discount:50, taxable:2300, vatTotal:115, grandTotal:2415
+    }
+  ],
+  repairs: [
+    { id:'r1', jobNo:'JOB-501', date:'2026-12-18', customer:'Faisal K.', phone:'+971 55 123 4411', device:'iPhone 13 Pro', imei:'351122334455667', fault:'Display cracked / touch flickering', tech:'Salman', status:'Ready', price:420 },
+    { id:'r2', jobNo:'JOB-502', date:'2026-12-20', customer:'Nadia M.', phone:'+971 52 998 7766', device:'Samsung S23 Ultra', imei:'359988776655443', fault:'Charging port replacement', tech:'Salman', status:'Waiting Parts', price:180 }
+  ],
+  buybacks: [
+    { id:'b1', date:'2026-12-12', seller:'Omar Hassan', idRef:'EID-784-1990-XXXXXXX-1', device:'iPhone 14 Pro 128GB Deep Purple', imei:'356781002233445', cond:'Grade A+ (89% Bat)', buyPrice:1950, sellTarget:2350 }
+  ],
+  purchases: [
+    { id:'pur1', billNo:'GMD-7741', date:'2026-12-05', supplierId:'s1', supplierName:'Gulf Mobile Distribution LLC', productId:'p1', productName:'iPhone 16 Pro 256GB Black Titanium', qty:3, unitCost:3850, subtotal:11550, inputVat:577.5, total:12127.5 }
+  ],
+  expenses: [
+    { id:'e1', date:'2026-12-01', category:'Shop Rent', note:'Electra Street monthly rent share', amount:4500 },
+    { id:'e2', date:'2026-12-10', category:'ADDC / Electricity', note:'Shop utility bill', amount:380 },
+    { id:'e3', date:'2026-12-15', category:'Internet / Etisalat', note:'Fiber Wi-Fi', amount:399 }
+  ],
+  openingCash: 500
+};
+
+let db = loadData();
+let posLines = [];
+let contactTab = 'customer';
+let pendingZonixRows = [];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {} }
+function fmt(n) { return 'AED ' + Number(n || 0).toLocaleString('en-AE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('mobOverlay').classList.toggle('open', open);
+}
+function onRoleChange() { toast('Active view role switched to: ' + document.getElementById('roleBadge').value); }
+
+const VIEW_TITLES = {
+  dashboard:'Dashboard', pos:'POS / Tax Invoice', invoices:'Invoices & Credit Notes',
+  inventory:'Phones, IMEI & Zebra Labels', repairs:'Repair Job Cards', buyback:'Used Phone Buyback',
+  purchases:'Purchases (Stock-In)', contacts:'Customers & Suppliers', expenses:'Expenses & Z-Report', vat:'VAT 201 & Profit/Loss',
+  zonix:'Zonix Backup Import', settings:'Settings, ASP & Updates'
+};
+
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('#mobNav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.getElementById('pageTitle').textContent = VIEW_TITLES[view] || view;
+  toggleSidebar(false);
+  if (view === 'dashboard') renderDashboard();
+  if (view === 'pos') initPOSForm();
+  if (view === 'invoices') renderInvoices();
+  if (view === 'inventory') renderInventory();
+  if (view === 'repairs') renderRepairs();
+  if (view === 'buyback') renderBuybacks();
+  if (view === 'purchases') renderPurchases();
+  if (view === 'contacts') renderContacts();
+  if (view === 'expenses') renderExpensesAndZ();
+  if (view === 'vat') { renderVatReturn(); renderPL(); }
+  if (view === 'settings') loadSettingsForm();
+}
+document.querySelectorAll('.nav-btn, #mobNav button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+function refreshBrand() {
+  document.getElementById('sideCompany').textContent = db.settings.name;
+  document.getElementById('sideTRN').textContent = db.settings.trn || 'Not Set';
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard() {
+  refreshBrand();
+  const invs = db.invoices.filter(i => i.type !== 'Credit Note');
+  const cns = db.invoices.filter(i => i.type === 'Credit Note');
+  const salesTotal = invs.reduce((s, i) => s + i.grandTotal, 0) - cns.reduce((s, i) => s + i.grandTotal, 0);
+  const outVat = invs.reduce((s, i) => s + i.vatTotal, 0) - cns.reduce((s, i) => s + i.vatTotal, 0);
+  const inVat = db.purchases.reduce((s, p) => s + p.inputVat, 0);
+  const revenueEx = invs.reduce((s, i) => s + i.taxable, 0) - cns.reduce((s, i) => s + i.taxable, 0);
+  let cogs = 0;
+  invs.forEach(i => i.items.forEach(it => { cogs += (it.cost || 0) * it.qty; }));
+  cns.forEach(i => i.items.forEach(it => { cogs -= (it.cost || 0) * it.qty; }));
+  const repairTotal = db.repairs.reduce((s, r) => s + Number(r.price || 0), 0);
+  const activeRepairs = db.repairs.filter(r => r.status !== 'Delivered').length;
+  const lowStock = db.products.filter(p => p.stock <= p.reorder).length;
+
+  document.getElementById('kpiSales').textContent = fmt(salesTotal);
+  document.getElementById('kpiSalesCount').textContent = `${invs.length} invoices${cns.length ? `, ${cns.length} CN` : ''}`;
+  document.getElementById('kpiProfit').textContent = fmt(revenueEx - cogs);
+  document.getElementById('kpiRepairRev').textContent = `Repair jobs value: ${fmt(repairTotal)}`;
+  document.getElementById('kpiNetVat').textContent = fmt(outVat - inVat);
+  document.getElementById('kpiOutInNote').textContent = `Out: ${outVat.toFixed(0)} | In: ${inVat.toFixed(0)}`;
+  document.getElementById('kpiRepairs').textContent = activeRepairs;
+  document.getElementById('kpiLowStockNote').textContent = `${lowStock} low stock alert(s)`;
+
+  const months = [{ key:'2026-09', label:'Sep' }, { key:'2026-10', label:'Oct' }, { key:'2026-11', label:'Nov' }, { key:'2026-12', label:'Dec' }];
+  const cd = months.map(m => ({
+    ...m,
+    s: Math.max(0, db.invoices.filter(i => (i.date||'').startsWith(m.key)).reduce((a,i) => a + (i.type==='Credit Note'?-i.grandTotal:i.grandTotal), 0)),
+    p: db.purchases.filter(x => (x.date||'').startsWith(m.key)).reduce((a,x) => a + x.total, 0)
+  }));
+  const maxV = Math.max(1000, ...cd.flatMap(d => [d.s, d.p]));
+  document.getElementById('salesChart').innerHTML = cd.map(d => `
+    <div class="chart-group">
+      <div class="chart-bars">
+        <div class="bar sales" style="height:${Math.round(d.s/maxV*100)}%" title="Sales: ${fmt(d.s)}"></div>
+        <div class="bar purch" style="height:${Math.round(d.p/maxV*100)}%" title="Purchases: ${fmt(d.p)}"></div>
+      </div>
+      <div class="chart-label">${d.label}</div>
+    </div>`).join('');
+
+  document.getElementById('recentInvBody').innerHTML = [...db.invoices].reverse().slice(0,5).map(i => {
+    const firstImei = (i.items.find(x => x.imei) || {}).imei || '-';
+    return `<tr>
+      <td class="num"><strong>${esc(i.number)}</strong></td>
+      <td>${esc(i.customerName)}</td>
+      <td class="num" style="font-size:11px;color:var(--muted);">${esc(firstImei)}</td>
+      <td class="text-right num"><strong>${i.type==='Credit Note'?'-':''}${fmt(i.grandTotal)}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+function lookupWarranty() {
+  const q = document.getElementById('warrantyImeiInput').value.trim();
+  const el = document.getElementById('warrantyResult');
+  if (!q) { el.innerHTML = ''; return; }
+  const hitInv = db.invoices.find(i => i.items.some(it => (it.imei||'').includes(q)));
+  const hitRep = db.repairs.filter(r => (r.imei||'').includes(q));
+  if (!hitInv && !hitRep.length) {
+    el.innerHTML = `<div class="notice warn" style="margin:0;">No invoice or repair record found for IMEI <strong>${esc(q)}</strong>.</div>`;
+    return;
+  }
+  let out = '';
+  if (hitInv) {
+    const it = hitInv.items.find(x => (x.imei||'').includes(q));
+    out += `<div class="notice ok" style="margin:0 0 6px;"><strong>Sold on ${esc(hitInv.number)}</strong> (${esc(hitInv.date)}) to <strong>${esc(hitInv.customerName)}</strong> — ${esc(it.name)} | Warranty: <strong>${esc(it.warranty || 'Standard')}</strong></div>`;
+  }
+  if (hitRep.length) {
+    out += `<div class="notice" style="margin:0;"><strong>Repair History (${hitRep.length}):</strong> ${hitRep.map(r => `${r.jobNo} (${r.date}): ${r.fault} [${r.status}]`).join(' • ')}</div>`;
+  }
+  el.innerHTML = out;
+}
+
+/* ---------- POS ---------- */
+function initPOSForm() {
+  document.getElementById('invNumber').value = db.settings.prefix + db.settings.nextInvNum;
+  if (!document.getElementById('invDate').value) document.getElementById('invDate').value = todayISO();
+  if (!document.getElementById('invSupplyDate').value) document.getElementById('invSupplyDate').value = todayISO();
+  const sel = document.getElementById('invCustomer');
+  const prev = sel.value;
+  sel.innerHTML = db.contacts.filter(c => c.type==='customer').map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if (prev) sel.value = prev;
+  fillCustomerDetails();
+  if (posLines.length === 0) addLineItem(db.products[0]?.id);
+  else renderPOSLines();
+}
+function fillCustomerDetails() {
+  const c = db.contacts.find(x => x.id === document.getElementById('invCustomer').value);
+  if (!c) return;
+  document.getElementById('invCustTRN').value = c.trn || '';
+  document.getElementById('invEmirate').value = c.emirate || 'Abu Dhabi';
+}
+document.getElementById('barcodeScan').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  const p = db.products.find(x => x.barcode.toLowerCase()===q || (x.imei||'').toLowerCase()===q || x.sku.toLowerCase()===q || x.name.toLowerCase().includes(q));
+  if (p) {
+    posLines.push({ productId:p.id, name:p.name, imei:p.imei||'', warranty:p.warranty||'12 Months', hs:p.hs, qty:1, cost:p.cost, price:p.price, discount:0, vat:p.vat });
+    renderPOSLines(); toast('Added: ' + p.name);
+  } else toast('No product/IMEI match for: ' + e.target.value);
+  e.target.value = '';
+});
+function addLineItem(productId) {
+  const p = db.products.find(x => x.id === productId) || db.products[0];
+  posLines.push({
+    productId: p ? p.id : '', name: p ? p.name : 'Service / Item', imei: p ? (p.imei||'') : '',
+    warranty: p ? (p.warranty||'No Warranty') : 'No Warranty', hs: p ? p.hs : '',
+    qty: 1, cost: p ? p.cost : 0, price: p ? p.price : 0, discount: 0, vat: p ? p.vat : '5'
+  });
+  renderPOSLines();
+}
+function removeLineItem(i) { posLines.splice(i, 1); renderPOSLines(); }
+function onLineProductChange(i, id) {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+  posLines[i] = { productId:p.id, name:p.name, imei:p.imei||'', warranty:p.warranty||'12 Months', hs:p.hs, qty:posLines[i].qty||1, cost:p.cost, price:p.price, discount:0, vat:p.vat };
+  renderPOSLines();
+}
+function updateLineField(i, f, v) {
+  posLines[i][f] = (f==='qty'||f==='price'||f==='discount') ? Math.max(0, parseFloat(v)||0) : v;
+  recalcPOS();
+}
+function renderPOSLines() {
+  const opts = db.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  document.getElementById('posLinesBody').innerHTML = posLines.map((l, i) => `
+    <tr>
+      <td>
+        <select class="select" onchange="onLineProductChange(${i}, this.value)" style="margin-bottom:3px;min-height:30px;padding:4px 6px;font-size:12px;">
+          <option value="">-- Custom / Repair --</option>
+          ${opts.replace(`value="${esc(l.productId)}"`, `value="${esc(l.productId)}" selected`)}
+        </select>
+        <input class="input" value="${esc(l.name)}" oninput="updateLineField(${i},'name',this.value)" style="min-height:28px;padding:3px 6px;font-size:11.5px;">
+      </td>
+      <td><input class="input num" value="${esc(l.imei)}" placeholder="IMEI / Serial" oninput="updateLineField(${i},'imei',this.value)" style="font-size:11.5px;min-height:30px;padding:4px 6px;"></td>
+      <td><select class="select" onchange="updateLineField(${i},'warranty',this.value)" style="min-height:30px;padding:4px;font-size:11.5px;">
+        ${['No Warranty','1 Month','3 Months','6 Months','12 Months','24 Months'].map(w=>`<option ${l.warranty===w?'selected':''}>${w}</option>`).join('')}
+      </select></td>
+      <td><input class="input num text-right" type="number" min="1" value="${l.qty}" oninput="updateLineField(${i},'qty',this.value)" style="min-height:30px;padding:4px;"></td>
+      <td><input class="input num text-right" type="number" step="0.01" value="${l.price}" oninput="updateLineField(${i},'price',this.value)" style="min-height:30px;padding:4px;"></td>
+      <td><input class="input num text-right" type="number" step="0.01" value="${l.discount}" oninput="updateLineField(${i},'discount',this.value)" style="min-height:30px;padding:4px;"></td>
+      <td><select class="select" onchange="updateLineField(${i},'vat',this.value)" style="min-height:30px;padding:4px;font-size:11.5px;">
+        <option value="5" ${l.vat==='5'?'selected':''}>5% Std</option>
+        <option value="margin" ${l.vat==='margin'?'selected':''}>Margin 5%</option>
+        <option value="0" ${l.vat==='0'?'selected':''}>0% Zero</option>
+        <option value="exempt" ${l.vat==='exempt'?'selected':''}>Exempt</option>
+      </select></td>
+      <td class="text-right num" id="lineTot-${i}"><strong>0.00</strong></td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeLineItem(${i})">×</button></td>
+    </tr>`).join('');
+  recalcPOS();
+}
+function recalcPOS() {
+  const rc = document.getElementById('invReverseCharge').checked;
+  let sub=0, disc=0, taxable=0, vatTotal=0;
+  posLines.forEach((l, i) => {
+    const gross = l.qty * l.price, net = Math.max(0, gross - l.discount);
+    let vat = 0, dispTotal = net;
+    if (!rc && l.vat === '5') { vat = net * 0.05; dispTotal = net + vat; }
+    else if (!rc && l.vat === 'margin') {
+      const margin = Math.max(0, net - ((l.cost || 0) * l.qty));
+      vat = margin * (5 / 105); dispTotal = net;
+    }
+    sub += gross; disc += Math.min(gross, l.discount); taxable += net; vatTotal += vat;
+    const el = document.getElementById('lineTot-' + i);
+    if (el) el.innerHTML = `<strong>${dispTotal.toFixed(2)}</strong>`;
+  });
+  document.getElementById('posSub').textContent = fmt(sub);
+  document.getElementById('posDisc').textContent = fmt(disc);
+  document.getElementById('posTaxable').textContent = fmt(taxable);
+  document.getElementById('posVat').textContent = fmt(vatTotal);
+  document.getElementById('posGrand').textContent = fmt(taxable + vatTotal);
+  const marginVatOnly = posLines.reduce((a,l)=> a + (l.vat==='margin' ? Math.max(0, (Math.max(0,l.qty*l.price-l.discount) - (l.cost||0)*l.qty)) * (5/105) : 0), 0);
+  document.getElementById('posGrand').textContent = fmt(taxable + vatTotal - marginVatOnly);
+  return { sub, disc, taxable, vatTotal, grandTotal: taxable + vatTotal - marginVatOnly };
+}
+function saveInvoice(mode) {
+  if (!posLines.length) return toast('Add at least one item.');
+  const t = recalcPOS();
+  const cId = document.getElementById('invCustomer').value;
+  const cust = db.contacts.find(c => c.id === cId);
+  const trn = document.getElementById('invCustTRN').value.trim();
+  if (trn && !/^\d{15}$/.test(trn)) return toast('UAE TRN must be 15 digits.');
+  const inv = {
+    id:'inv-'+Date.now(), number:document.getElementById('invNumber').value,
+    date:document.getElementById('invDate').value||todayISO(),
+    supplyDate:document.getElementById('invSupplyDate').value||todayISO(),
+    type:document.getElementById('invDocType').value,
+    payment:document.getElementById('invPayment').value,
+    customerId:cId, customerName:cust?cust.name:'Walk-in Customer', customerTRN:trn,
+    emirate:document.getElementById('invEmirate').value,
+    reverseCharge:document.getElementById('invReverseCharge').checked,
+    notes:document.getElementById('invNotes').value.trim(),
+    items:JSON.parse(JSON.stringify(posLines)),
+    subtotal:t.sub, discount:t.disc, taxable:t.taxable, vatTotal:t.vatTotal, grandTotal:t.grandTotal
+  };
+  inv.items.forEach(it => { const p = db.products.find(x => x.id === it.productId); if (p) p.stock = Math.max(0, p.stock - it.qty); });
+  db.invoices.push(inv); db.settings.nextInvNum++;
+  saveData(); toast('Saved ' + inv.number); resetPOS();
+  if (mode !== 'save') openInvoicePreview(inv.id, mode);
+}
+function resetPOS() {
+  posLines = []; document.getElementById('invNotes').value = '';
+  document.getElementById('invNumber').value = db.settings.prefix + db.settings.nextInvNum;
+  addLineItem(db.products[0]?.id);
+}
+
+/* ---------- INVOICES & PRINTING (A4 / 80mm / 58mm) ---------- */
+function renderInvoices() {
+  const q = (document.getElementById('invSearch').value||'').toLowerCase();
+  const f = document.getElementById('invFilterType').value;
+  const rows = [...db.invoices].reverse().filter(i => {
+    const imeiTxt = i.items.map(x => x.imei||'').join(' ').toLowerCase();
+    return (i.number.toLowerCase().includes(q) || i.customerName.toLowerCase().includes(q) || imeiTxt.includes(q)) && (f==='all' || i.type===f);
+  });
+  document.getElementById('invoicesBody').innerHTML = rows.map(i => {
+    const imei = (i.items.find(x => x.imei)||{}).imei || '-';
+    return `<tr>
+      <td class="num"><strong>${esc(i.number)}</strong>${i.refNumber?`<div style="font-size:10px;color:var(--muted);">Ref: ${esc(i.refNumber)}</div>`:''}</td>
+      <td class="num">${esc(i.date)}</td>
+      <td>${esc(i.customerName)}</td>
+      <td><span class="badge ${i.type==='Credit Note'?'badge-red':(i.type==='Full Tax Invoice'?'badge-blue':'badge-green')}">${esc(i.type.replace(' Tax Invoice',''))}</span></td>
+      <td class="num" style="font-size:11px;">${esc(imei)}</td>
+      <td class="text-right num">${fmt(i.vatTotal)}</td>
+      <td class="text-right num"><strong>${i.type==='Credit Note'?'-':''}${fmt(i.grandTotal)}</strong></td>
+      <td class="text-right" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${i.id}','a4')">A4</button>
+        <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${i.id}','t80')">80mm</button>
+        <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${i.id}','t58')">58mm</button>
+        <button class="btn btn-success btn-sm" onclick="shareInvoiceWhatsApp('${i.id}')" title="WhatsApp">WA</button>
+        <button class="btn btn-outline btn-sm" onclick="openPintXmlModal('${i.id}')">XML</button>
+        ${i.type!=='Credit Note'?`<button class="btn btn-danger btn-sm" onclick="issueCreditNote('${i.id}')">CN</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openInvoicePreview(invId, mode) {
+  const inv = db.invoices.find(i => i.id === invId);
+  if (!inv) return;
+  const s = db.settings;
+  const isThermal = mode === 't80' || mode === 't58';
+  const titleEn = inv.type==='Credit Note' ? 'TAX CREDIT NOTE' : (inv.type==='Simplified Tax Invoice' ? 'SIMPLIFIED TAX INVOICE' : 'TAX INVOICE');
+  const titleAr = inv.type==='Credit Note' ? 'إشعار دائن ضريبي' : 'فاتورة ضريبية';
+
+  const html = isThermal ? `
+    <div id="printArea" class="inv-preview ${mode}">
+      <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+        <img src="data:image/jpeg;base64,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" alt="Logo" style="width:42px;height:42px;border-radius:8px;object-fit:cover;margin-bottom:4px;">
+        <div style="font-weight:700;font-size:${mode==='t58'?'12px':'14px'};">${esc(s.name)}</div>
+        <div>${esc(s.address)}</div>
+        <div>TRN: ${esc(s.trn)} | ${esc(s.phone)}</div>
+        <div style="font-weight:700;margin-top:4px;">${titleEn}<br>${titleAr}</div>
+      </div>
+      <div style="margin-bottom:6px;">No: ${esc(inv.number)}<br>Date: ${esc(inv.date)}<br>Cust: ${esc(inv.customerName)}${inv.customerTRN?`<br>TRN: ${esc(inv.customerTRN)}`:''}</div>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;margin-bottom:6px;">
+        ${inv.items.map(it => {
+          const net = Math.max(0, it.qty*it.price - it.discount);
+          const vat = (!inv.reverseCharge && it.vat==='5') ? net*0.05 : 0;
+          return `<div style="margin-bottom:4px;">
+            <div><strong>${esc(it.name)}</strong></div>
+            ${it.imei ? `<div>IMEI: ${esc(it.imei)}</div>` : ''}
+            ${it.warranty && it.warranty!=='No Warranty' ? `<div>Warranty: ${esc(it.warranty)}</div>` : ''}
+            <div style="display:flex;justify-content:space-between;"><span>${it.qty}×${it.price.toFixed(2)}</span><span>${(net+vat).toFixed(2)}</span></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;"><span>Taxable:</span><span>${inv.taxable.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>VAT 5%:</span><span>${inv.vatTotal.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:${mode==='t58'?'12px':'14px'};border-top:1px dashed #000;margin-top:4px;padding-top:4px;"><span>TOTAL AED:</span><span>${inv.grandTotal.toFixed(2)}</span></div>
+      <div style="text-align:center;margin-top:8px;">Pay: ${esc(inv.payment)} • Thank You!</div>
+    </div>` : `
+    <div id="printArea" class="inv-preview">
+      <div class="inv-top">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="data:image/jpeg;base64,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" alt="Logo" style="width:54px;height:54px;border-radius:10px;object-fit:cover;">
+          <div>
+          <div style="font-size:19px;font-weight:800;">${esc(s.name)}</div>
+          <div style="font-size:12px;color:#334155;">${esc(s.address)}</div>
+          <div style="font-size:12px;color:#334155;">Tel: ${esc(s.phone)} | ${esc(s.email)}</div>
+          <div style="font-size:12px;font-weight:700;margin-top:3px;">TRN: ${esc(s.trn)} | Lic: ${esc(s.license)}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="inv-badge">${titleEn}<div style="font-size:14px;">${titleAr}</div></div>
+          <div style="font-size:12px;margin-top:5px;"><strong>Doc #:</strong> ${esc(inv.number)} | <strong>Date:</strong> ${esc(inv.date)}</div>
+          ${inv.refNumber ? `<div style="font-size:11.5px;"><strong>Original Inv:</strong> ${esc(inv.refNumber)}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:12px;">
+        <div><strong>Bill To:</strong> ${esc(inv.customerName)}<br>Emirate: ${esc(inv.emirate)}, UAE${inv.customerTRN?`<br><strong>Buyer TRN:</strong> ${esc(inv.customerTRN)}`:''}</div>
+        <div style="text-align:right;"><strong>Payment:</strong> ${esc(inv.payment)}${inv.reverseCharge?'<br><span class="badge badge-amber">Reverse Charge</span>':''}</div>
+      </div>
+      <table style="margin-bottom:14px;">
+        <thead><tr><th>Item / IMEI / Warranty</th><th class="text-right">Qty</th><th class="text-right">Price</th><th class="text-right">Disc</th><th>VAT</th><th class="text-right">Total (AED)</th></tr></thead>
+        <tbody>${inv.items.map(it => {
+          const net = Math.max(0, it.qty*it.price - it.discount);
+          const vat = (!inv.reverseCharge && it.vat==='5') ? net*0.05 : 0;
+          return `<tr>
+            <td><strong>${esc(it.name)}</strong>${it.imei?`<div style="font-size:11px;color:#475569;">IMEI: ${esc(it.imei)}</div>`:''}${it.warranty?`<div style="font-size:10.5px;color:#059669;">Warranty: ${esc(it.warranty)}</div>`:''}</td>
+            <td class="text-right num">${it.qty}</td><td class="text-right num">${it.price.toFixed(2)}</td>
+            <td class="text-right num">${it.discount.toFixed(2)}</td><td>${it.vat==='5'?'5%':it.vat}</td>
+            <td class="text-right num"><strong>${(net+vat).toFixed(2)}</strong></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+      <div class="pos-summary" style="max-width:300px;">
+        <div class="sum-row"><span>Taxable Amount</span><span class="num">${fmt(inv.taxable)}</span></div>
+        <div class="sum-row"><span>VAT Amount</span><span class="num">${fmt(inv.vatTotal)}</span></div>
+        <div class="sum-row total"><span>Total Payable</span><span class="num">${fmt(inv.grandTotal)}</span></div>
+      </div>
+      ${inv.notes?`<div style="margin-top:12px;font-size:11.5px;color:#475569;"><strong>Terms:</strong> ${esc(inv.notes)}</div>`:''}
+    </div>`;
+
+  openModal(`${titleEn} (${mode.toUpperCase()}) — ${inv.number}`, html, `
+    <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${inv.id}','a4')">A4</button>
+    <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${inv.id}','t80')">80mm</button>
+    <button class="btn btn-outline btn-sm" onclick="openInvoicePreview('${inv.id}','t58')">58mm</button>
+    <button class="btn btn-success btn-sm" onclick="shareInvoiceWhatsApp('${inv.id}')">WhatsApp</button>
+    <button class="btn btn-purple btn-sm" onclick="printBluetoothEscPos('${inv.id}')">BT Print</button>
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+    <button class="btn btn-outline" onclick="closeModal()">Close</button>
+  `, true);
+}
+
+function generatePintXml(inv) {
+  const s = db.settings, isCN = inv.type === 'Credit Note', root = isCN ? 'CreditNote' : 'Invoice';
+  const lines = inv.items.map((it, idx) => {
+    const net = Math.max(0, it.qty*it.price - it.discount), rate = (!inv.reverseCharge && it.vat==='5') ? 5 : 0;
+    const code = it.vat==='5'?'S':(it.vat==='0'?'Z':'E');
+    return `  <cac:${isCN?'CreditNoteLine':'InvoiceLine'}>
+    <cbc:ID>${idx+1}</cbc:ID>
+    <cbc:${isCN?'CreditedQuantity':'InvoicedQuantity'} unitCode="EA">${it.qty}</cbc:${isCN?'CreditedQuantity':'InvoicedQuantity'}>
+    <cbc:LineExtensionAmount currencyID="AED">${net.toFixed(2)}</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>${esc(it.name)}${it.imei?' [IMEI:'+esc(it.imei)+']':''}</cbc:Name>
+      <cac:CommodityClassification><cbc:ItemClassificationCode listID="HS">${esc(it.hs||'85171300')}</cbc:ItemClassificationCode></cac:CommodityClassification>
+      <cac:ClassifiedTaxCategory><cbc:ID>${code}</cbc:ID><cbc:Percent>${rate.toFixed(2)}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>
+    </cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="AED">${it.price.toFixed(2)}</cbc:PriceAmount></cac:Price>
+  </cac:${isCN?'CreditNoteLine':'InvoiceLine'}>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<${root} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${root}-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:peppol:pint:billing-1@ae-1</cbc:CustomizationID>
+  <cbc:ID>${esc(inv.number)}</cbc:ID><cbc:IssueDate>${esc(inv.date)}</cbc:IssueDate>
+  <cbc:${isCN?'CreditNoteTypeCode':'InvoiceTypeCode'}>${isCN?'381':'380'}</cbc:${isCN?'CreditNoteTypeCode':'InvoiceTypeCode'}>
+  <cbc:DocumentCurrencyCode>AED</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyName><cbc:Name>${esc(s.name)}</cbc:Name></cac:PartyName><cac:PartyTaxScheme><cbc:CompanyID>${esc(s.trn)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyName><cbc:Name>${esc(inv.customerName)}</cbc:Name></cac:PartyName>${inv.customerTRN?`<cac:PartyTaxScheme><cbc:CompanyID>${esc(inv.customerTRN)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>`:''}</cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="AED">${inv.vatTotal.toFixed(2)}</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal><cbc:TaxExclusiveAmount currencyID="AED">${inv.taxable.toFixed(2)}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID="AED">${inv.grandTotal.toFixed(2)}</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID="AED">${inv.grandTotal.toFixed(2)}</cbc:PayableAmount></cac:LegalMonetaryTotal>
+${lines}
+</${root}>`;
+}
+function openPintXmlModal(id) {
+  const inv = db.invoices.find(i => i.id === id); if (!inv) return;
+  openModal('PINT AE E-Invoice XML — ' + inv.number, `<div class="code-block" id="xmlOut">${esc(generatePintXml(inv))}</div>`,
+    `<button class="btn btn-primary" onclick="downloadText('${inv.number}.xml',document.getElementById('xmlOut').textContent,'application/xml')">Download XML</button>
+     <button class="btn btn-outline" onclick="copyText(document.getElementById('xmlOut').textContent)">Copy</button>
+     <button class="btn btn-outline" onclick="closeModal()">Close</button>`, true);
+}
+function issueCreditNote(id) {
+  const orig = db.invoices.find(i => i.id === id); if (!orig) return;
+  const cn = { ...JSON.parse(JSON.stringify(orig)), id:'cn-'+Date.now(), number:'CN-2026-'+db.settings.nextInvNum, refNumber:orig.number, type:'Credit Note', date:todayISO() };
+  cn.items.forEach(it => { const p = db.products.find(x => x.id === it.productId); if (p) p.stock += it.qty; });
+  db.invoices.push(cn); db.settings.nextInvNum++; saveData(); renderInvoices();
+  toast('Issued Credit Note ' + cn.number);
+}
+
+/* ---------- INVENTORY & ZEBRA ZPL ---------- */
+function renderInventory() {
+  const q = (document.getElementById('prodSearch').value||'').toLowerCase();
+  const list = db.products.filter(p => (p.name+' '+p.sku+' '+p.barcode+' '+(p.imei||'')+' '+(p.brand||'')).toLowerCase().includes(q));
+  document.getElementById('inventoryBody').innerHTML = list.map(p => `
+    <tr>
+      <td><div class="num"><strong>${esc(p.sku)}</strong></div><div style="font-size:10.5px;color:var(--muted);" class="num">${esc(p.barcode)}</div></td>
+      <td><strong>${esc(p.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(p.brand||'')} • ${esc(p.warranty||'')} • HS ${esc(p.hs||'-')}</div></td>
+      <td class="num" style="font-size:11.5px;">${esc(p.imei||'-')}</td>
+      <td><span class="badge ${p.cond==='Used'?'badge-amber':(p.cond==='Accessory'?'badge-slate':'badge-blue')}">${esc(p.cond||'New')}</span></td>
+      <td class="text-right num">${Number(p.cost||0).toFixed(2)}</td>
+      <td class="text-right num"><strong>${Number(p.price||0).toFixed(2)}</strong></td>
+      <td class="text-right"><span class="badge ${p.stock<=p.reorder?'badge-red':'badge-green'} num">${p.stock}</span></td>
+      <td class="text-right" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="openZebraModal('${p.id}')">ZPL</button>
+        <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+      </td>
+    </tr>`).join('');
+}
+function openProductModal(id) {
+  const p = id ? db.products.find(x => x.id === id) : { id:'', sku:'', barcode:'', brand:'', name:'', imei:'', cond:'Brand New', hs:'85171300', cost:0, price:0, vat:'5', warranty:'12 Months', stock:1, reorder:2 };
+  openModal(id ? 'Edit Phone / Item' : 'Add Phone / Accessory', `
+    <div class="grid-2" style="gap:9px;">
+      <div class="field"><label>Model / Product Name</label><input class="input" id="pmName" value="${esc(p.name)}"></div>
+      <div class="field"><label>Brand</label><input class="input" id="pmBrand" value="${esc(p.brand||'')}" placeholder="Apple, Samsung, Anker"></div>
+      <div class="field"><label>SKU</label><input class="input num" id="pmSku" value="${esc(p.sku)}"></div>
+      <div class="field"><label>Barcode (EAN/UPC)</label><input class="input num" id="pmBarcode" value="${esc(p.barcode)}"></div>
+      <div class="field"><label>IMEI / Serial Number (Optional)</label><input class="input num" id="pmImei" value="${esc(p.imei||'')}" placeholder="15-digit IMEI"></div>
+      <div class="field"><label>Condition / Type</label><select class="select" id="pmCond">${['Brand New','Used','Refurbished','Accessory'].map(c=>`<option ${p.cond===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>Cost (AED)</label><input class="input num" type="number" step="0.01" id="pmCost" value="${p.cost}"></div>
+      <div class="field"><label>Selling Price (AED)</label><input class="input num" type="number" step="0.01" id="pmPrice" value="${p.price}"></div>
+      <div class="field"><label>HS Code</label><input class="input num" id="pmHs" value="${esc(p.hs||'')}"></div>
+      <div class="field"><label>Warranty</label><select class="select" id="pmWar">${['No Warranty','1 Month','3 Months','6 Months','12 Months','24 Months'].map(w=>`<option ${p.warranty===w?'selected':''}>${w}</option>`).join('')}</select></div>
+      <div class="field"><label>Stock Qty</label><input class="input num" type="number" id="pmStock" value="${p.stock}"></div>
+      <div class="field"><label>Reorder Alert</label><input class="input num" type="number" id="pmReorder" value="${p.reorder}"></div>
+    </div>`, `<button class="btn btn-primary" onclick="saveProduct('${id||''}')">Save Item</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function saveProduct(id) {
+  const name = document.getElementById('pmName').value.trim();
+  if (!name) return toast('Name is required.');
+  const obj = {
+    id: id||'p-'+Date.now(), sku: document.getElementById('pmSku').value.trim()||'SKU-'+Date.now().toString().slice(-4),
+    barcode: document.getElementById('pmBarcode').value.trim()||'629104'+Math.floor(100000+Math.random()*899999),
+    brand: document.getElementById('pmBrand').value.trim(), name,
+    imei: document.getElementById('pmImei').value.trim(), cond: document.getElementById('pmCond').value,
+    hs: document.getElementById('pmHs').value.trim(), cost: parseFloat(document.getElementById('pmCost').value)||0,
+    price: parseFloat(document.getElementById('pmPrice').value)||0, vat:'5',
+    warranty: document.getElementById('pmWar').value, stock: parseInt(document.getElementById('pmStock').value)||0,
+    reorder: parseInt(document.getElementById('pmReorder').value)||2
+  };
+  if (id) db.products[db.products.findIndex(x=>x.id===id)] = obj; else db.products.push(obj);
+  saveData(); closeModal(); renderInventory(); toast('Item saved.');
+}
+function openZebraModal(id) {
+  const p = db.products.find(x => x.id === id); if (!p) return;
+  const incl = p.price * 1.05;
+  const zpl = `^XA
+^PW400^LL260
+^FO20,16^A0N,20,20^FD${db.settings.name.slice(0,26)}^FS
+^FO20,42^A0N,18,18^FD${p.name.slice(0,30)}^FS
+^FO20,66^BY2,2,58^BCN,58,Y,N,N^FD${p.imei || p.barcode}^FS
+${p.imei ? `^FO20,158^A0N,16,16^FDIMEI: ${p.imei}^FS` : ''}
+^FO20,184^A0N,28,28^FDAED ${incl.toFixed(2)} (Incl VAT)^FS
+^FO20,220^A0N,16,16^FDSKU: ${p.sku} | ${p.cond||''}^FS
+^XZ`;
+  openModal('Zebra Barcode / IMEI Label (ZPL)', `<div class="notice">Send directly via <strong>Zebra Setup Utilities (PrnUtils.exe)</strong> → Open Communication With Printer.</div><div class="code-block" id="zplTxt">${esc(zpl)}</div>`,
+    `<button class="btn btn-primary" onclick="copyText(document.getElementById('zplTxt').textContent)">Copy ZPL</button>
+     <button class="btn btn-outline" onclick="downloadText('${p.sku}.zpl',document.getElementById('zplTxt').textContent,'text/plain')">Download .ZPL</button>
+     <button class="btn btn-outline" onclick="closeModal()">Close</button>`);
+}
+
+/* ---------- REPAIR JOB CARDS ---------- */
+function renderRepairs() {
+  const statusColor = s => s==='Ready'?'badge-green':(s==='Delivered'?'badge-slate':(s==='Waiting Parts'?'badge-amber':'badge-blue'));
+  document.getElementById('repairsBody').innerHTML = [...db.repairs].reverse().map(r => `
+    <tr>
+      <td class="num"><strong>${esc(r.jobNo)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(r.date)}</div></td>
+      <td>${esc(r.customer)}<div style="font-size:11px;color:var(--muted);">${esc(r.phone)}</div></td>
+      <td><strong>${esc(r.device)}</strong><div style="font-size:11px;color:var(--muted);" class="num">${esc(r.imei||'-')}</div></td>
+      <td>${esc(r.fault)}</td>
+      <td><select class="select" style="width:auto;min-height:28px;padding:2px 6px;font-size:11.5px;" onchange="updateRepairStatus('${r.id}', this.value)">
+        ${['Received','Diagnosing','Waiting Parts','Ready','Delivered'].map(st=>`<option ${r.status===st?'selected':''}>${st}</option>`).join('')}
+      </select></td>
+      <td class="text-right num"><strong>${fmt(r.price)}</strong></td>
+      <td class="text-right" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="printRepairSlip('${r.id}')">Slip</button>
+        <button class="btn btn-outline btn-sm" onclick="sendRepairWhatsApp('${r.id}')" title="WhatsApp Ready Alert">WA</button>
+        <button class="btn btn-success btn-sm" onclick="convertRepairToInvoice('${r.id}')">Bill</button>
+      </td>
+    </tr>`).join('');
+}
+function openRepairModal() {
+  openModal('New Mobile Repair Job Card', `
+    <div class="grid-2" style="gap:9px;">
+      <div class="field"><label>Customer Name</label><input class="input" id="rmCust"></div>
+      <div class="field"><label>Phone</label><input class="input" id="rmPhone" placeholder="+971 50 ..."></div>
+      <div class="field"><label>Device Model</label><input class="input" id="rmDev" placeholder="e.g. iPhone 15 Pro"></div>
+      <div class="field"><label>IMEI / Serial</label><input class="input num" id="rmImei"></div>
+      <div class="field"><label>Estimated Cost (AED)</label><input class="input num" type="number" id="rmPrice" value="150"></div>
+      <div class="field"><label>Technician</label><input class="input" id="rmTech" value="Technician 1"></div>
+    </div>
+    <div class="field" style="margin-top:9px;"><label>Fault / Customer Notes</label><textarea class="textarea" id="rmFault" placeholder="Screen broken, battery draining..."></textarea></div>`,
+    `<button class="btn btn-primary" onclick="saveRepair()">Create Job Card</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function saveRepair() {
+  const cust = document.getElementById('rmCust').value.trim(), dev = document.getElementById('rmDev').value.trim();
+  if (!cust || !dev) return toast('Customer & device model required.');
+  db.repairs.push({
+    id:'rep-'+Date.now(), jobNo:'JOB-'+(db.settings.nextJobNum++), date:todayISO(),
+    customer:cust, phone:document.getElementById('rmPhone').value.trim(),
+    device:dev, imei:document.getElementById('rmImei').value.trim(),
+    fault:document.getElementById('rmFault').value.trim()||'General checkup',
+    tech:document.getElementById('rmTech').value.trim(), status:'Received',
+    price:parseFloat(document.getElementById('rmPrice').value)||0
+  });
+  saveData(); closeModal(); renderRepairs(); toast('Repair job card created!');
+}
+function updateRepairStatus(id, st) {
+  const r = db.repairs.find(x => x.id === id);
+  if (r) { r.status = st; saveData(); toast(`${r.jobNo} → ${st}`); }
+}
+function printRepairSlip(id) {
+  const r = db.repairs.find(x => x.id === id); if (!r) return;
+  openModal('Repair Job Slip — ' + r.jobNo, `
+    <div id="printArea" class="inv-preview t80">
+      <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+        <img src="data:image/jpeg;base64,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" alt="Logo" style="width:38px;height:38px;border-radius:7px;object-fit:cover;margin-bottom:3px;">
+        <div style="font-weight:700;font-size:14px;">${esc(db.settings.name)}</div>
+        <div>${esc(db.settings.phone)}</div>
+        <div style="font-weight:700;margin-top:4px;">REPAIR JOB CARD</div>
+      </div>
+      <div><strong>Job #:</strong> ${esc(r.jobNo)}<br><strong>Date:</strong> ${esc(r.date)}<br><strong>Cust:</strong> ${esc(r.customer)}<br><strong>Tel:</strong> ${esc(r.phone)}</div>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:5px 0;margin:6px 0;">
+        <strong>Device:</strong> ${esc(r.device)}<br><strong>IMEI:</strong> ${esc(r.imei||'-')}<br><strong>Fault:</strong> ${esc(r.fault)}<br><strong>Status:</strong> ${esc(r.status)}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>Est. Charge:</span><span>${fmt(r.price)}</span></div>
+      <div style="font-size:10px;text-align:center;margin-top:8px;">Bring this slip when collecting device. Not responsible for data loss.</div>
+    </div>`, `<button class="btn btn-primary" onclick="window.print()">Print Slip</button><button class="btn btn-outline" onclick="closeModal()">Close</button>`);
+}
+function convertRepairToInvoice(id) {
+  const r = db.repairs.find(x => x.id === id); if (!r) return;
+  posLines = [{ productId:'', name:`Repair Service: ${r.device} (${r.jobNo}) — ${r.fault}`, imei:r.imei||'', warranty:'1 Month', hs:'998719', qty:1, cost:0, price:r.price, discount:0, vat:'5' }];
+  switchView('pos');
+  toast(`Loaded ${r.jobNo} into POS Bill.`);
+}
+
+/* ---------- USED PHONE BUYBACK ---------- */
+function renderBuybacks() {
+  document.getElementById('buybackBody').innerHTML = [...db.buybacks].reverse().map(b => `
+    <tr>
+      <td class="num">${esc(b.date)}</td>
+      <td><strong>${esc(b.seller)}</strong><div style="font-size:11px;color:var(--muted);">${esc(b.idRef)}</div></td>
+      <td>${esc(b.device)}<div style="font-size:11px;color:var(--muted);" class="num">${esc(b.imei)}</div></td>
+      <td>${esc(b.cond)}</td>
+      <td class="text-right num">${fmt(b.buyPrice)}</td>
+      <td class="text-right num">${fmt(b.sellTarget)}</td>
+      <td class="text-right num" style="color:var(--success);font-weight:700;">${fmt(b.sellTarget - b.buyPrice)}</td>
+    </tr>`).join('');
+}
+function openBuybackModal() {
+  openModal('Record Used Phone Buyback / Trade-In', `
+    <div class="grid-2" style="gap:9px;">
+      <div class="field"><label>Seller Name</label><input class="input" id="bbSeller"></div>
+      <div class="field"><label>Emirates ID / Passport Ref</label><input class="input" id="bbId" placeholder="EID-784-..."></div>
+      <div class="field"><label>Device Model</label><input class="input" id="bbDev" placeholder="iPhone 15 Pro 256GB"></div>
+      <div class="field"><label>IMEI (15 digits)</label><input class="input num" id="bbImei"></div>
+      <div class="field"><label>Condition / Battery %</label><input class="input" id="bbCond" placeholder="Grade A / 92%"></div>
+      <div class="field"><label>Purchase Price (AED)</label><input class="input num" type="number" id="bbBuy" value="1800"></div>
+      <div class="field"><label>Target Selling Price (AED)</label><input class="input num" type="number" id="bbSell" value="2200"></div>
+    </div>`, `<button class="btn btn-purple" onclick="saveBuyback()">Save & Add to Inventory</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function saveBuyback() {
+  const dev = document.getElementById('bbDev').value.trim(), buy = parseFloat(document.getElementById('bbBuy').value)||0, sell = parseFloat(document.getElementById('bbSell').value)||0;
+  if (!dev) return toast('Device model required.');
+  const imei = document.getElementById('bbImei').value.trim();
+  db.buybacks.push({ id:'bb-'+Date.now(), date:todayISO(), seller:document.getElementById('bbSeller').value.trim()||'Individual', idRef:document.getElementById('bbId').value.trim()||'-', device:dev, imei, cond:document.getElementById('bbCond').value.trim()||'Used', buyPrice:buy, sellTarget:sell });
+  db.products.push({ id:'p-'+Date.now(), sku:'USED-'+Date.now().toString().slice(-4), barcode:imei||('629'+Date.now().toString().slice(-9)), brand:'Used', name:dev+' (Used)', imei, cond:'Used', hs:'85171300', cost:buy, price:sell, vat:'5', warranty:'3 Months', stock:1, reorder:1 });
+  saveData(); closeModal(); renderBuybacks(); toast('Buyback saved & added to stock!');
+}
+
+/* ---------- PURCHASES ---------- */
+function renderPurchases() {
+  document.getElementById('purchasesBody').innerHTML = [...db.purchases].reverse().map(p => `
+    <tr><td class="num"><strong>${esc(p.billNo)}</strong></td><td class="num">${esc(p.date)}</td><td>${esc(p.supplierName)}</td><td>${esc(p.productName)} × ${p.qty}</td><td class="text-right num">${fmt(p.inputVat)}</td><td class="text-right num"><strong>${fmt(p.total)}</strong></td></tr>`).join('');
+}
+function openPurchaseModal() {
+  const sOpts = db.contacts.filter(c=>c.type==='supplier').map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const pOpts = db.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  openModal('Record Purchase Bill', `<div class="grid-2" style="gap:9px;">
+    <div class="field"><label>Bill #</label><input class="input" id="purBill"></div>
+    <div class="field"><label>Date</label><input class="input" type="date" id="purDate" value="${todayISO()}"></div>
+    <div class="field"><label>Supplier</label><select class="select" id="purSupp">${sOpts}</select></div>
+    <div class="field"><label>Product</label><select class="select" id="purProd">${pOpts}</select></div>
+    <div class="field"><label>Qty</label><input class="input num" type="number" id="purQty" value="5" min="1"></div>
+    <div class="field"><label>Unit Cost (Excl. VAT)</label><input class="input num" type="number" step="0.01" id="purCost" value="100"></div>
+  </div>`, `<button class="btn btn-success" onclick="savePurchase()">Save & Stock In</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function savePurchase() {
+  const s = db.contacts.find(c=>c.id===document.getElementById('purSupp').value);
+  const p = db.products.find(x=>x.id===document.getElementById('purProd').value);
+  const qty = parseInt(document.getElementById('purQty').value)||1, cost = parseFloat(document.getElementById('purCost').value)||0;
+  const sub = qty * cost, vat = sub * 0.05;
+  if (p) p.stock += qty;
+  db.purchases.push({ id:'pur-'+Date.now(), billNo:document.getElementById('purBill').value.trim()||'BILL-'+Date.now().toString().slice(-4), date:document.getElementById('purDate').value||todayISO(), supplierId:s?s.id:'', supplierName:s?s.name:'Supplier', productId:p?p.id:'', productName:p?p.name:'Item', qty, unitCost:cost, subtotal:sub, inputVat:vat, total:sub+vat });
+  saveData(); closeModal(); renderPurchases(); toast('Purchase saved & stock updated.');
+}
+
+/* ---------- CONTACTS ---------- */
+function setContactTab(t) {
+  contactTab = t;
+  document.getElementById('tabCust').classList.toggle('active', t==='customer');
+  document.getElementById('tabSupp').classList.toggle('active', t==='supplier');
+  renderContacts();
+}
+function renderContacts() {
+  document.getElementById('contactsBody').innerHTML = db.contacts.filter(c=>c.type===contactTab).map(c => `
+    <tr><td><strong>${esc(c.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(c.address||'')}</div></td><td class="num">${esc(c.trn||'-')}</td><td>${esc(c.emirate)}</td><td>${esc(c.phone||'-')}<div style="font-size:11px;color:var(--muted);">${esc(c.email||'')}</div></td><td class="num" style="font-size:11px;">${esc(c.peppol||'-')}</td><td class="text-right"><button class="btn btn-outline btn-sm" onclick="openContactModal('${c.id}')">Edit</button></td></tr>`).join('');
+}
+function openContactModal(id) {
+  const c = id ? db.contacts.find(x=>x.id===id) : { id:'', type:contactTab, name:'', trn:'', emirate:'Abu Dhabi', phone:'', email:'', address:'', peppol:'' };
+  openModal(id?'Edit Contact':'Add Contact', `<div class="grid-2" style="gap:9px;">
+    <div class="field"><label>Type</label><select class="select" id="cmType"><option value="customer" ${c.type==='customer'?'selected':''}>Customer</option><option value="supplier" ${c.type==='supplier'?'selected':''}>Supplier</option></select></div>
+    <div class="field"><label>Legal Name</label><input class="input" id="cmName" value="${esc(c.name)}"></div>
+    <div class="field"><label>15-digit TRN</label><input class="input num" id="cmTrn" maxlength="15" value="${esc(c.trn)}"></div>
+    <div class="field"><label>Emirate</label><select class="select" id="cmEmirate">${['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'].map(e=>`<option ${c.emirate===e?'selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="field"><label>Phone</label><input class="input" id="cmPhone" value="${esc(c.phone)}"></div>
+    <div class="field"><label>Email</label><input class="input" id="cmEmail" value="${esc(c.email)}"></div>
+    <div class="field"><label>Address</label><input class="input" id="cmAddress" value="${esc(c.address)}"></div>
+    <div class="field"><label>Peppol ID</label><input class="input" id="cmPeppol" value="${esc(c.peppol)}"></div>
+  </div>`, `<button class="btn btn-primary" onclick="saveContact('${id||''}')">Save</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function saveContact(id) {
+  const name = document.getElementById('cmName').value.trim(), trn = document.getElementById('cmTrn').value.trim();
+  if (!name) return toast('Name required.');
+  if (trn && !/^\d{15}$/.test(trn)) return toast('TRN must be 15 digits.');
+  const obj = { id:id||'c-'+Date.now(), type:document.getElementById('cmType').value, name, trn, emirate:document.getElementById('cmEmirate').value, phone:document.getElementById('cmPhone').value.trim(), email:document.getElementById('cmEmail').value.trim(), address:document.getElementById('cmAddress').value.trim(), peppol:document.getElementById('cmPeppol').value.trim() };
+  if (id) db.contacts[db.contacts.findIndex(x=>x.id===id)] = obj; else db.contacts.push(obj);
+  saveData(); closeModal(); setContactTab(obj.type); toast('Contact saved.');
+}
+
+/* ---------- VAT 201 & P&L ---------- */
+function showTaxTab(t) {
+  document.getElementById('tabVat201').classList.toggle('active', t==='vat201');
+  document.getElementById('tabPL').classList.toggle('active', t==='pl');
+  document.getElementById('vat201Card').style.display = t==='vat201'?'block':'none';
+  document.getElementById('plCard').style.display = t==='pl'?'block':'none';
+}
+function computeVatReturn() {
+  const ems = ['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'];
+  const std = {}; ems.forEach(e => std[e]={ amt:0, vat:0, adj:0 });
+  let zero=0, ex=0, rc=0, outVat=0;
+  db.invoices.forEach(inv => {
+    const sign = inv.type==='Credit Note'?-1:1;
+    inv.items.forEach(it => {
+      const net = Math.max(0, it.qty*it.price - it.discount);
+      if (inv.reverseCharge) { rc += sign*net; return; }
+      if (it.vat==='5') {
+        const v = net*0.05;
+        if (sign>0) { std[inv.emirate].amt+=net; std[inv.emirate].vat+=v; } else std[inv.emirate].adj+=v;
+        outVat += sign*v;
+      } else if (it.vat==='0') zero+=sign*net; else ex+=sign*net;
+    });
+  });
+  const inBase = db.purchases.reduce((s,p)=>s+p.subtotal,0), inVat = db.purchases.reduce((s,p)=>s+p.inputVat,0);
+  return { ems, std, zero, ex, rc, outVat, inBase, inVat, net:outVat-inVat };
+}
+function renderVatReturn() {
+  const r = computeVatReturn();
+  document.getElementById('vatReturnBody').innerHTML = r.ems.map((e,i) => `<tr><td>Box 1${String.fromCharCode(97+i)} — ${e} (5%)</td><td class="text-right num">${fmt(r.std[e].amt)}</td><td class="text-right num">${fmt(r.std[e].vat)}</td><td class="text-right num">${fmt(r.std[e].adj)}</td></tr>`).join('') + `
+    <tr><td>Box 4 — Zero-Rated</td><td class="text-right num">${fmt(r.zero)}</td><td class="text-right num">AED 0.00</td><td></td></tr>
+    <tr style="background:#f8fafc;font-weight:700;"><td>Box 8 — Total Output VAT</td><td></td><td class="text-right num">${fmt(r.outVat)}</td><td></td></tr>
+    <tr><td>Box 9 — Input VAT (Purchases)</td><td class="text-right num">${fmt(r.inBase)}</td><td class="text-right num">${fmt(r.inVat)}</td><td></td></tr>
+    <tr style="background:#eff6ff;font-weight:800;color:#1d4ed8;"><td>Box 14 — Net VAT Payable</td><td></td><td class="text-right num">${fmt(r.net)}</td><td></td></tr>`;
+}
+function renderPL() {
+  const invs = db.invoices.filter(i=>i.type!=='Credit Note'), cns = db.invoices.filter(i=>i.type==='Credit Note');
+  const rev = invs.reduce((s,i)=>s+i.taxable,0) - cns.reduce((s,i)=>s+i.taxable,0);
+  let cogs = 0;
+  invs.forEach(i=>i.items.forEach(it=>cogs+=(it.cost||0)*it.qty));
+  cns.forEach(i=>i.items.forEach(it=>cogs-=(it.cost||0)*it.qty));
+  const repVal = db.repairs.filter(r=>r.status==='Delivered'||r.status==='Ready').reduce((s,r)=>s+Number(r.price||0),0);
+  const expTotal = (db.expenses || []).reduce((s,e)=>s+Number(e.amount||0), 0);
+  const gross = rev - cogs;
+  const net = gross - expTotal;
+  document.getElementById('plBody').innerHTML = `<div class="grid-4">
+    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;"><div class="kpi-label">Net Sales (Excl. VAT)</div><div class="kpi-value num">${fmt(rev)}</div></div>
+    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;"><div class="kpi-label">Cost of Goods Sold</div><div class="kpi-value num">${fmt(cogs)}</div></div>
+    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;"><div class="kpi-label">Shop Expenses & Salary</div><div class="kpi-value num" style="color:var(--danger);">${fmt(expTotal)}</div></div>
+    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:${net>=0?'var(--success-bg)':'var(--danger-bg)'};"><div class="kpi-label">Net Profit</div><div class="kpi-value num" style="color:${net>=0?'var(--success)':'var(--danger)'};">${fmt(net)}</div><div class="card-sub">Gross: ${fmt(gross)} | Repairs: ${fmt(repVal)}</div></div>
+  </div>`;
+}
+function exportVatCSV() {
+  const r = computeVatReturn(), lines = ['Box,Amount_AED,VAT_AED,Adjustment_AED'];
+  r.ems.forEach((e,i)=>lines.push(`"Box 1${String.fromCharCode(97+i)} - ${e}",${r.std[e].amt.toFixed(2)},${r.std[e].vat.toFixed(2)},${r.std[e].adj.toFixed(2)}`));
+  lines.push(`"Box 8 - Output VAT",0,${r.outVat.toFixed(2)},0`);
+  lines.push(`"Box 9 - Input VAT",${r.inBase.toFixed(2)},${r.inVat.toFixed(2)},0`);
+  lines.push(`"Box 14 - Net VAT Payable",0,${r.net.toFixed(2)},0`);
+  downloadText('UAE_VAT_201.csv', lines.join('\n'), 'text/csv');
+}
+
+/* ---------- ZONIX BACKUP IMPORT ---------- */
+function downloadSampleZonixCsv() {
+  const sample = `sku,barcode,brand,name,imei,cond,cost,price,stock,warranty
+IP15-128-BLU,195949009001,Apple,iPhone 15 128GB Blue,351002003004005,Brand New,2650,2999,4,12 Months
+ACC-AIR-PRO,629104100881,Apple,AirPods Pro 2 USB-C,,Brand New,720,899,8,12 Months`;
+  downloadText('zonix_import_sample.csv', sample, 'text/csv');
+}
+function parseCsvLine(line, sep) {
+  const out = []; let cur = '', inQ = false;
+  for (let i=0; i<line.length; i++) {
+    const ch = line[i];
+    if (ch==='"') { inQ = !inQ; continue; }
+    if (ch===sep && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+function handleZonixFile(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const target = document.getElementById('zonixTarget').value;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '').trim();
+    if (target === 'json' || f.name.toLowerCase().endsWith('.json')) {
+      try {
+        const parsed = JSON.parse(text);
+        if (!parsed.products && !parsed.invoices) throw new Error('Invalid JSON');
+        db = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+        saveData(); refreshBrand(); renderDashboard();
+        toast('Full JSON backup restored successfully!');
+      } catch (e) { toast('Invalid JSON backup file.'); }
+      ev.target.value = ''; return;
+    }
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return toast('CSV needs a header row and at least 1 data row.');
+    const sep = lines[0].includes('\t') ? '\t' : ',';
+    const headers = parseCsvLine(lines[0], sep).map(h => h.toLowerCase());
+    pendingZonixRows = lines.slice(1).map(ln => {
+      const vals = parseCsvLine(ln, sep), obj = {};
+      headers.forEach((h,i) => obj[h] = vals[i] || '');
+      return obj;
+    });
+    document.getElementById('zonixPreviewArea').innerHTML = `
+      <div class="notice ok">Parsed <strong>${pendingZonixRows.length}</strong> row(s) from <strong>${esc(f.name)}</strong>. Review below and click Confirm Import.</div>
+      <div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr>${headers.slice(0,7).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${pendingZonixRows.slice(0,6).map(r=>`<tr>${headers.slice(0,7).map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <button class="btn btn-success" onclick="commitZonixImport()">Confirm Import (${pendingZonixRows.length} rows)</button>`;
+    ev.target.value = '';
+  };
+  reader.readAsText(f);
+}
+function commitZonixImport() {
+  const target = document.getElementById('zonixTarget').value;
+  const mode = document.getElementById('zonixMode').value;
+  if (!pendingZonixRows.length) return;
+  if (target === 'products') {
+    const mapped = pendingZonixRows.map((r, i) => ({
+      id:'zx-p-'+Date.now()+'-'+i,
+      sku: r.sku || r.code || r.itemcode || 'ZX-'+(i+1),
+      barcode: r.barcode || r.ean || ('629'+Date.now().toString().slice(-6)+i),
+      brand: r.brand || r.category || '',
+      name: r.name || r.itemname || r.description || r.model || 'Imported Item',
+      imei: r.imei || r.serial || '',
+      cond: r.cond || r.condition || 'Brand New',
+      hs: r.hs || r.hscode || '85171300',
+      cost: parseFloat(r.cost || r.costprice || r.buy) || 0,
+      price: parseFloat(r.price || r.sellprice || r.rate) || 0,
+      vat: '5', warranty: r.warranty || '12 Months',
+      stock: parseInt(r.stock || r.qty || r.quantity) || 1, reorder: 2
+    }));
+    db.products = mode==='replace' ? mapped : [...db.products, ...mapped];
+  } else {
+    const mapped = pendingZonixRows.map((r, i) => ({
+      id:'zx-c-'+Date.now()+'-'+i, type: r.type==='supplier'?'supplier':'customer',
+      name: r.name || r.customer || r.partyname || 'Imported Party',
+      trn: r.trn || r.vatno || '', emirate: r.emirate || 'Abu Dhabi',
+      phone: r.phone || r.mobile || '-', email: r.email || '-', address: r.address || '', peppol: r.peppol || ''
+    }));
+    db.contacts = mode==='replace' ? mapped : [...db.contacts, ...mapped];
+  }
+  saveData(); pendingZonixRows = [];
+  document.getElementById('zonixPreviewArea').innerHTML = `<div class="notice ok">Import complete! Open the updated tab to view your migrated Zonix records.</div>`;
+  toast('Zonix data imported successfully!');
+}
+
+/* ---------- SETTINGS ---------- */
+function loadSettingsForm() {
+  const s = db.settings;
+  document.getElementById('setName').value = s.name;
+  document.getElementById('setTRN').value = s.trn;
+  document.getElementById('setLicense').value = s.license;
+  document.getElementById('setEmirate').value = s.emirate;
+  document.getElementById('setPrefix').value = s.prefix;
+  document.getElementById('setAddress').value = s.address;
+  document.getElementById('setPhone').value = s.phone;
+  document.getElementById('setEmail').value = s.email;
+  document.getElementById('setPeppol').value = s.peppol;
+  document.getElementById('aspEnv').value = s.aspEnv || 'sandbox';
+  document.getElementById('aspName').value = s.aspName || '';
+  document.getElementById('aspUrl').value = s.aspUrl || '';
+  document.getElementById('setAdminPin').value = s.adminPin || '1234';
+  document.getElementById('setCashierPin').value = s.cashierPin || '0000';
+  document.getElementById('setGhRepo').value = s.ghRepo || '';
+}
+function saveSettings() {
+  const trn = document.getElementById('setTRN').value.trim();
+  if (trn && !/^\d{15}$/.test(trn)) return toast('Company TRN must be 15 digits.');
+  Object.assign(db.settings, {
+    name: document.getElementById('setName').value.trim()||'Company', trn,
+    license: document.getElementById('setLicense').value.trim(),
+    emirate: document.getElementById('setEmirate').value,
+    prefix: document.getElementById('setPrefix').value.trim()||'NSM-2026-',
+    address: document.getElementById('setAddress').value.trim(),
+    phone: document.getElementById('setPhone').value.trim(),
+    email: document.getElementById('setEmail').value.trim(),
+    peppol: document.getElementById('setPeppol').value.trim()
+  });
+  saveData(); refreshBrand(); toast('Settings saved.');
+}
+function saveAspConfig() {
+  db.settings.aspEnv = document.getElementById('aspEnv').value;
+  db.settings.aspName = document.getElementById('aspName').value.trim();
+  db.settings.aspUrl = document.getElementById('aspUrl').value.trim();
+  db.settings.adminPin = document.getElementById('setAdminPin').value.trim() || '1234';
+  db.settings.cashierPin = document.getElementById('setCashierPin').value.trim() || '0000';
+  db.settings.ghRepo = document.getElementById('setGhRepo').value.trim();
+  saveData(); toast('ASP API configuration saved (ready for live integration).');
+}
+function exportBackup() { downloadText(`NovastarMobileERP_Backup_${todayISO()}.json`, JSON.stringify(db, null, 2), 'application/json'); }
+function importBackup(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      db = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...p };
+      saveData(); refreshBrand(); loadSettingsForm(); toast('Backup restored!');
+    } catch (e) { toast('Invalid JSON backup.'); }
+  };
+  r.readAsText(f); ev.target.value = '';
+}
+function openResetModal() {
+  openModal('Reset Demo Data', '<p>Replace all current data with sample mobile shop records? Download a JSON backup first.</p>',
+    `<button class="btn btn-danger" onclick="doResetDemo()">Reset</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function doResetDemo() { db = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveData(); closeModal(); refreshBrand(); renderDashboard(); toast('Demo reset.'); }
+
+/* ---------- HELPERS ---------- */
+function openModal(title, body, foot, wide) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalFoot').innerHTML = foot || '';
+  document.getElementById('modalBox').classList.toggle('wide', !!wide);
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+function downloadText(name, content, mime) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+}
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>toast('Copied!')).catch(()=>fbCopy(txt));
+  else fbCopy(txt);
+}
+function fbCopy(txt) {
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Copied!'); } catch (e) {} document.body.removeChild(ta);
+}
+
+
+/* ---------- v3.0: EXPENSES, Z-REPORT, WHATSAPP, CAMERA, BT PRINT, PIN LOCK & LAN SYNC ---------- */
+function renderExpensesAndZ() {
+  const today = todayISO();
+  const openCashInput = document.getElementById('zOpenCash');
+  const openCash = parseFloat(openCashInput.value) || 0;
+  db.openingCash = openCash;
+
+  const todayInvs = db.invoices.filter(i => i.date === today && i.type !== 'Credit Note');
+  const sumBy = m => todayInvs.filter(i => i.payment === m).reduce((a,i) => a + i.grandTotal, 0);
+  const cashSales = sumBy('Cash'), cardSales = sumBy('Card (POS)'), tabbySales = sumBy('Tabby / Tamara'), bankSales = sumBy('Bank Transfer'), creditSales = sumBy('Credit');
+  const todayExp = (db.expenses || []).filter(e => e.date === today).reduce((a,e) => a + Number(e.amount||0), 0);
+  const expectedDrawer = openCash + cashSales - todayExp;
+
+  document.getElementById('zReportSummary').innerHTML = `
+    <div id="zPrintBox">
+      <div class="sum-row"><span>Opening Cash</span><span class="num">${fmt(openCash)}</span></div>
+      <div class="sum-row"><span>Today's Cash Sales</span><span class="num">${fmt(cashSales)}</span></div>
+      <div class="sum-row"><span>Card (POS) Sales</span><span class="num">${fmt(cardSales)}</span></div>
+      <div class="sum-row"><span>Tabby / Tamara Sales</span><span class="num">${fmt(tabbySales)}</span></div>
+      <div class="sum-row"><span>Bank Transfer Sales</span><span class="num">${fmt(bankSales)}</span></div>
+      <div class="sum-row"><span>Credit Sales</span><span class="num">${fmt(creditSales)}</span></div>
+      <div class="sum-row" style="color:var(--danger);"><span>Today's Expenses (Cash Out)</span><span class="num">-${fmt(todayExp)}</span></div>
+      <div class="sum-row total"><span>Expected Cash in Drawer</span><span class="num">${fmt(expectedDrawer)}</span></div>
+      <div class="card-sub" style="margin-top:6px;">Today's Total Invoices: <strong>${todayInvs.length}</strong> • Total Sales: <strong>${fmt(cashSales+cardSales+tabbySales+bankSales+creditSales)}</strong></div>
+    </div>`;
+
+  const exps = db.expenses || [];
+  document.getElementById('expensesBody').innerHTML = exps.length ? [...exps].reverse().map(e => `
+    <tr>
+      <td class="num">${esc(e.date)}</td>
+      <td><span class="badge badge-slate">${esc(e.category)}</span></td>
+      <td>${esc(e.note)}</td>
+      <td class="text-right num" style="color:var(--danger);font-weight:700;">${fmt(e.amount)}</td>
+      <td class="text-right"><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">×</button></td>
+    </tr>`).join('') : '<tr><td colspan="5" class="text-center" style="color:var(--muted)">No expenses recorded yet.</td></tr>';
+}
+
+function openExpenseModal() {
+  openModal('Add Shop Expense / Salary', `
+    <div class="grid-2" style="gap:9px;">
+      <div class="field"><label>Date</label><input class="input" type="date" id="exDate" value="${todayISO()}"></div>
+      <div class="field"><label>Category</label>
+        <select class="select" id="exCat"><option>Shop Rent</option><option>Staff Salary</option><option>ADDC / Electricity</option><option>Internet / Etisalat</option><option>Spare Parts (Repair)</option><option>Petty Cash</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>Amount (AED)</label><input class="input num" type="number" step="0.01" id="exAmt" value="100"></div>
+      <div class="field"><label>Note / Reference</label><input class="input" id="exNote" placeholder="Details..."></div>
+    </div>`, `<button class="btn btn-primary" onclick="saveExpense()">Save Expense</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button>`);
+}
+function saveExpense() {
+  const amt = parseFloat(document.getElementById('exAmt').value) || 0;
+  if (amt <= 0) return toast('Enter a valid amount.');
+  db.expenses = db.expenses || [];
+  db.expenses.push({ id:'ex-'+Date.now(), date:document.getElementById('exDate').value||todayISO(), category:document.getElementById('exCat').value, note:document.getElementById('exNote').value.trim()||'-', amount:amt });
+  saveData(); closeModal(); renderExpensesAndZ(); toast('Expense added.');
+}
+function deleteExpense(id) {
+  db.expenses = (db.expenses || []).filter(e => e.id !== id);
+  saveData(); renderExpensesAndZ(); toast('Expense removed.');
+}
+function printZReport() {
+  const box = document.getElementById('zReportSummary').innerHTML;
+  openModal('Day Closing Z-Report — ' + todayISO(), `<div id="printArea" class="inv-preview t80"><div style="text-align:center;font-weight:700;margin-bottom:8px;">${esc(db.settings.name)}<br>Z-REPORT / DAY CLOSING<br>${todayISO()}</div>${box}</div>`,
+    `<button class="btn btn-primary" onclick="window.print()">Print Z-Report</button><button class="btn btn-outline" onclick="closeModal()">Close</button>`);
+}
+
+function shareInvoiceWhatsApp(id) {
+  const inv = db.invoices.find(i => i.id === id); if (!inv) return;
+  const cust = db.contacts.find(c => c.id === inv.customerId);
+  const phone = (cust && cust.phone && cust.phone !== '-') ? cust.phone.replace(/[^\d]/g, '') : '';
+  const itemsTxt = inv.items.map(it => `• ${it.name}${it.imei?' (IMEI: '+it.imei+')':''} x${it.qty}`).join('\n');
+  const msg = `*${db.settings.name}*\nTax Invoice: ${inv.number}\nDate: ${inv.date}\nCustomer: ${inv.customerName}\n\n${itemsTxt}\n\nVAT: ${fmt(inv.vatTotal)}\n*Total: ${fmt(inv.grandTotal)}*\nThank you for shopping with us!\n${db.settings.address}\nTel: ${db.settings.phone}`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+function sendRepairWhatsApp(id) {
+  const r = db.repairs.find(x => x.id === id); if (!r) return;
+  const phone = (r.phone || '').replace(/[^\d]/g, '');
+  const msg = `*${db.settings.name}*\nHello ${r.customer}, update on your repair *${r.jobNo}* (${r.device}):\nStatus: *${r.status}*\nCharge: ${fmt(r.price)}\nLocation: ${db.settings.address}\nTel: ${db.settings.phone}`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+
+let activeCamStream = null;
+function openCameraScanner(target) {
+  openModal('Camera Barcode / IMEI Scanner', `
+    <div id="camWrap" style="text-align:center;">
+      <video id="camVideo" autoplay playsinline style="width:100%;max-height:280px;border-radius:8px;background:#0f172a;"></video>
+      <div id="camMsg" class="card-sub" style="margin-top:8px;">Point camera at the phone box barcode or IMEI sticker...</div>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <input class="input num" id="manualScanFallback" placeholder="Or type/paste IMEI here...">
+        <button class="btn btn-primary btn-sm" onclick="applyScannedCode(document.getElementById('manualScanFallback').value, '${target}')">Use</button>
+      </div>
+    </div>`, `<button class="btn btn-outline" onclick="stopCamera();closeModal()">Close</button>`);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    document.getElementById('camMsg').textContent = 'Camera not available in this preview — works on Android APK / HTTPS mobile browser. Type or paste IMEI below.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(stream => {
+    activeCamStream = stream;
+    const video = document.getElementById('camVideo');
+    if (video) video.srcObject = stream;
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({ formats: ['ean_13','ean_8','code_128','qr_code'] });
+      const scanLoop = async () => {
+        if (!activeCamStream || !document.getElementById('camVideo')) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length) {
+            applyScannedCode(codes[0].rawValue, target);
+            stopCamera(); closeModal(); return;
+          }
+        } catch (e) {}
+        requestAnimationFrame(scanLoop);
+      };
+      requestAnimationFrame(scanLoop);
+    } else {
+      document.getElementById('camMsg').textContent = 'Live camera active. Your browser lacks BarcodeDetector — enter code manually below or use Chrome on Android.';
+    }
+  }).catch(() => {
+    const el = document.getElementById('camMsg');
+    if (el) el.textContent = 'Camera permission denied or unavailable. Type/paste IMEI below.';
+  });
+}
+function stopCamera() {
+  if (activeCamStream) { activeCamStream.getTracks().forEach(t => t.stop()); activeCamStream = null; }
+}
+function applyScannedCode(code, target) {
+  code = (code || '').trim(); if (!code) return;
+  if (target === 'pos') {
+    const inp = document.getElementById('barcodeScan');
+    inp.value = code;
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  }
+  toast('Scanned: ' + code);
+}
+
+async function printBluetoothEscPos(id) {
+  const inv = db.invoices.find(i => i.id === id); if (!inv) return;
+  const lines = [
+    db.settings.name, db.settings.address, `TRN: ${db.settings.trn}`, `Tel: ${db.settings.phone}`,
+    '--------------------------------',
+    `Doc: ${inv.number}  ${inv.date}`, `Cust: ${inv.customerName}`,
+    '--------------------------------',
+    ...inv.items.map(it => `${it.name.slice(0,26)}\n${it.imei?'IMEI:'+it.imei+'\n':''} ${it.qty} x ${it.price.toFixed(2)} = ${(it.qty*it.price-it.discount).toFixed(2)}`),
+    '--------------------------------',
+    `Taxable: ${fmt(inv.taxable)}`, `VAT:     ${fmt(inv.vatTotal)}`, `TOTAL:   ${fmt(inv.grandTotal)}`,
+    '--------------------------------', 'Thank you! / شكرا لكم', '\n\n\n'
+  ];
+  const rawText = lines.join('\n');
+  if (navigator.bluetooth) {
+    try {
+      const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] });
+      const server = await dev.gatt.connect();
+      const svc = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+      const chr = await svc.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+      const enc = new TextEncoder().encode(rawText);
+      for (let i=0; i<enc.length; i+=20) await chr.writeValue(enc.slice(i, i+20));
+      toast('Sent directly to Bluetooth Thermal Printer!'); return;
+    } catch (e) {}
+  }
+  downloadText(`${inv.number}_ESCPOS.txt`, rawText, 'text/plain');
+  toast('Downloaded ESC/POS receipt text for Bluetooth printer app.');
+}
+
+function openPinLockModal() {
+  openModal('Staff PIN Lock', `
+    <div class="field"><label>Enter Staff / Admin PIN</label><input class="input num" type="password" id="pinInput" maxlength="6" placeholder="Admin: 1234 | Cashier: 0000"></div>
+    <div class="card-sub" style="margin-top:6px;">Default PINs — Admin: <code>1234</code> • Cashier: <code>0000</code> (Change in Settings)</div>`,
+    `<button class="btn btn-primary" onclick="verifyPin()">Unlock Role</button>`);
+}
+function verifyPin() {
+  const pin = (document.getElementById('pinInput').value || '').trim();
+  const aPin = db.settings.adminPin || '1234', cPin = db.settings.cashierPin || '0000';
+  if (pin === aPin) { document.getElementById('roleBadge').value = 'Admin'; closeModal(); toast('Unlocked as Admin'); }
+  else if (pin === cPin) { document.getElementById('roleBadge').value = 'Cashier'; closeModal(); switchView('pos'); toast('Unlocked as Cashier'); }
+  else toast('Incorrect PIN!');
+}
+
+/* ---------- Real-Time LAN Server Sync (active only on http://localhost or LAN server) ---------- */
+const IS_LAN_SERVER = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.origin) && location.port === '8080';
+function updateSyncBadge(txt, cls) {
+  const b = document.getElementById('syncBadge');
+  if (b) { b.textContent = txt; b.className = 'badge hide-xs ' + cls; }
+}
+const _origSaveData = saveData;
+saveData = function() {
+  _origSaveData();
+  if (!IS_LAN_SERVER) return;
+  try {
+    fetch('/api/data', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db) })
+      .then(r => updateSyncBadge(r.ok ? '● LAN Synced' : '● Local', r.ok ? 'badge-green' : 'badge-amber'))
+      .catch(() => updateSyncBadge('● Offline', 'badge-amber'));
+  } catch (e) {}
+};
+if (IS_LAN_SERVER) {
+  updateSyncBadge('● Connecting...', 'badge-blue');
+  fetch('/api/data').then(r => r.json()).then(remote => {
+    if (remote && remote.products) { db = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...remote }; _origSaveData(); renderDashboard(); }
+    updateSyncBadge('● LAN Live', 'badge-green');
+  }).catch(() => updateSyncBadge('● Local', 'badge-slate'));
+}
+
+
+/* ---------- GitHub Releases Auto-Update Checker (EXE & APK) ---------- */
+const APP_VERSION = '3.0.0';
+function compareSemver(a, b) {
+  const pa = String(a||'0').replace(/^v/i,'').split('.').map(n=>parseInt(n)||0);
+  const pb = String(b||'0').replace(/^v/i,'').split('.').map(n=>parseInt(n)||0);
+  for (let i=0; i<3; i++) {
+    if ((pa[i]||0) > (pb[i]||0)) return 1;
+    if ((pa[i]||0) < (pb[i]||0)) return -1;
+  }
+  return 0;
+}
+function checkGithubUpdate(manual) {
+  const repo = (db.settings.ghRepo || '').trim();
+  if (!repo) {
+    if (manual) toast('Enter your GitHub repo (username/repo) above first.');
+    return;
+  }
+  if (manual) toast('Checking GitHub Releases for updates...');
+  fetch(`https://api.github.com/repos/${repo}/releases/latest`)
+    .then(r => { if (!r.ok) throw new Error('No release'); return r.json(); })
+    .then(rel => {
+      const latest = (rel.tag_name || '').replace(/^v/i, '');
+      if (compareSemver(latest, APP_VERSION) > 0) {
+        const exeAsset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.exe'));
+        const apkAsset = (rel.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+        openModal(`New Update Available: v${esc(latest)}`, `
+          <div class="notice ok">Current version: <strong>v${APP_VERSION}</strong> → Latest: <strong>v${esc(latest)}</strong><br>Your data (invoices, stock, IMEIs, repairs) stays safe when you update.</div>
+          <div style="font-size:12.5px;margin-bottom:12px;">${esc(rel.body || 'Bug fixes and improvements.')}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${exeAsset ? `<a class="btn btn-primary" href="${esc(exeAsset.browser_download_url)}" target="_blank" rel="noopener">Download Windows .EXE</a>` : ''}
+            ${apkAsset ? `<a class="btn btn-success" href="${esc(apkAsset.browser_download_url)}" target="_blank" rel="noopener">Download Android .APK</a>` : ''}
+            <a class="btn btn-outline" href="${esc(rel.html_url)}" target="_blank" rel="noopener">Open Release Page</a>
+          </div>`, `<button class="btn btn-outline" onclick="closeModal()">Later</button>`);
+      } else if (manual) {
+        toast(`You are already on the latest version (v${APP_VERSION}).`);
+      }
+    })
+    .catch(() => { if (manual) toast('Could not check updates (offline or no GitHub Release yet).'); });
+}
+
+document.getElementById('todayBadge').textContent = new Date().toLocaleDateString('en-AE', { day:'2-digit', month:'short', year:'numeric' });
+renderDashboard();
+</script>
+</body>
+</html>
