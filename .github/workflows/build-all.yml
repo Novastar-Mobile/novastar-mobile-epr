@@ -36,8 +36,8 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: NOVASTAR-Windows-Setup-v5.2
-          path: dist_installer/NovastarMobileERP_Setup_v5.2.exe
+          name: NOVASTAR-Windows-Setup-v5.3
+          path: dist_installer/NovastarMobileERP_Setup_v5.3.exe
 
   build-android-apk:
     runs-on: ubuntu-latest
@@ -55,43 +55,17 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-          python3 - <<'EOF'
-          from pathlib import Path
-          import re
-
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          if manifest.exists():
-              xml = manifest.read_text(encoding="utf-8")
-
-              xml = re.sub(
-                  r'(<uses-permission[^>]*android:name="android\.permission\.BLUETOOTH(?:_ADMIN)?"[^>]*?)android:maxSdkVersion="\d+"([^>]*/>)',
-                  r'\1\2',
-                  xml,
-              )
-
-              perms = [
-                  '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
-                  '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
-              ]
-              for perm in perms:
-                  name = re.search(r'android:name="([^"]+)"', perm).group(1)
-                  if name not in xml:
-                      xml = re.sub(r'(<manifest[^>]*>)', r'\1\n    ' + perm, xml, count=1)
-
-              manifest.write_text(xml, encoding="utf-8")
-              print("Patched AndroidManifest.xml")
-          EOF
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../NOVASTAR-v5.2-MOBILE.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../NOVASTAR-v5.3-MOBILE.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: NOVASTAR-Android-APK-v5.2
-          path: NOVASTAR-v5.2-MOBILE.apk
+          name: NOVASTAR-Android-APK-v5.3
+          path: NOVASTAR-v5.3-MOBILE.apk
 
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Runs on every push to main/master, on v* tags and on manual runs
     needs: [ build-windows-installer, build-android-apk ]
     runs-on: ubuntu-latest
     steps:
@@ -101,7 +75,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v5.3.{0}', github.run_number) }}
+          name: NOVASTAR MOBILE ERP ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v5.3.{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: |
-            artifacts/NOVASTAR-Windows-Setup-v5.2/NovastarMobileERP_Setup_v5.2.exe
-            artifacts/NOVASTAR-Android-APK-v5.2/NOVASTAR-v5.2-MOBILE.apk
+            artifacts/NOVASTAR-Windows-Setup-v5.3/NovastarMobileERP_Setup_v5.3.exe
+            artifacts/NOVASTAR-Android-APK-v5.3/NOVASTAR-v5.3-MOBILE.apk
           generate_release_notes: true
