@@ -213,7 +213,7 @@
     .no-print { display: none !important; }
   }
 
-  /* v5.2 professional dashboard */
+  /* v5.3 professional dashboard */
   .hero{background:linear-gradient(120deg,#0b1220,#1d4ed8 60%,#0ea5e9);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(29,78,216,.22)}
   .hero h3{font-size:18px;font-weight:800}.hero p{font-size:12px;opacity:.85;margin-top:2px}
   .hero-acts{display:flex;gap:7px;flex-wrap:wrap}.hero .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)}.hero .btn:hover{background:rgba(255,255,255,.26)}
@@ -255,7 +255,7 @@
     <button class="nav-btn" data-v="payroll"><span class="ico">👥</span>Payroll & Employees</button>
     <div class="nav-lbl">UAE Tax & Admin</div>
     <button class="nav-btn" data-v="reports"><span class="ico">📊</span>TAX 201 & Reports</button>
-    <button class="nav-btn" data-v="admin"><span class="ico">⚙️</span>Admin, Audit & Backup</button>
+    <button class="nav-btn" data-v="admin"><span class="ico">⚙️</span>Settings, Team & Backup</button>
   </nav>
   <div class="side-foot">
     <div class="pill-ok">● PINT AE • D:\ Backup</div>
@@ -271,9 +271,8 @@
     </div>
     <div class="topbar-r">
       <span class="bdg b-sl hide-xs" id="syncBdg" style="cursor:pointer;" title="Click to Sync Now" onclick="syncNow(true)">● Local</span>
-      <span class="bdg b-blue" id="whoAmI" style="padding:5px 10px;">—</span>
+      <span class="bdg b-blue" id="whoAmI" style="padding:5px 10px;cursor:pointer;" title="Change my PIN" onclick="openChangePin(false)">—</span>
       <button class="btn btn-o btn-sm" onclick="logout()">🔒 Logout</button>
-      <button class="btn btn-o btn-sm" onclick="openBtPrinterPicker()">🖨️ BT Printer</button>
       <button class="btn btn-p btn-sm" onclick="openPosWithType('Full Tax Invoice')">+ Sale</button>
     </div>
   </header>
@@ -535,6 +534,10 @@
 
     <!-- ADMIN, AUDIT & BACKUP -->
     <section class="view" id="v-admin">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="ch"><div><div class="ct">🔐 My Account</div><div class="cs">One login for all devices — a PIN changed on any phone or PC syncs everywhere</div></div>
+          <button class="btn btn-p btn-sm" onclick="openChangePin(false)">Change My PIN</button></div>
+      </div>
       <div class="g2">
         <div class="card">
           <div class="ch"><div class="ct">Company Information</div></div>
@@ -755,6 +758,8 @@ function mergeDb(localDb, remoteDb){
   out.settings = { ...(remoteDb.settings||{}), ...(localDb.settings||{}) };
   out.settings.nextDoc = Math.max(Number(localDb.settings?.nextDoc||1001), Number(remoteDb.settings?.nextDoc||1001));
   out.settings.nextJob = Math.max(Number(localDb.settings?.nextJob||101), Number(remoteDb.settings?.nextJob||101));
+  { const ru=new Map((remoteDb.users||[]).map(u=>[u.id,u])), lu=new Map((localDb.users||[]).map(u=>[u.id,u]));
+    out.users=(out.users||[]).map(u=>{ const a=ru.get(u.id), b=lu.get(u.id); return (a&&b&&!!a.seed!==!!b.seed)?(a.seed?b:a):u; }); }
   const tm=new Map(); [...(remoteDb.deleted||[]),...(localDb.deleted||[])].forEach(t=>{ if(t&&t.id) tm.set(t.id,t); });
   out.deleted=[...tm.values()].slice(-500);
   out.deleted.forEach(t=>{ if(Array.isArray(out[t.coll])) out[t.coll]=out[t.coll].filter(x=>!(x.id===t.id && (x._upd||0)<=t._upd)); });
@@ -795,13 +800,15 @@ function cur(){ return (db.users||[]).find(u=>u.id===SESS&&u.active!==false); }
 function isAdmin(){ return cur()?.role==='Admin'; }
 function can(v){ const r=cur()?.role; return r==='Admin'||(PERMS[r]||[]).includes(v); }
 function canDelete(){ return ['Admin','Manager'].includes(cur()?.role); }
-function mkUser(id,name,username,role,pin,must){ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36); return {id,name,username,role,salt,hash:sha256(salt+pin),active:true,mustChange:!!must,_upd:Date.now()}; }
+function mkUser(id,name,username,role,pin,must){ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36); return {id,name,username,role,salt,hash:sha256(salt+pin),active:true,mustChange:!!must,seed:!!must,_upd:must?1:Date.now()}; }
 function ensureUsers(){
   db.users=db.users||[];
   if(!db.users.length){
     db.users.push(mkUser('u-admin','Administrator','admin','Admin',db.settings.adminPin||'1234',true));
     db.users.push(mkUser('u-cashier','Cashier','cashier','Cashier',db.settings.cashierPin||'0000',true));
   }
+  // mark untouched default accounts (older installs) as seed so they can never overwrite a real PIN
+  db.users.forEach(u=>{ const d=u.id==='u-admin'?'1234':u.id==='u-cashier'?'0000':null; if(d&&u.mustChange&&!u.seed&&u.hash===sha256(u.salt+d)){ u.seed=true; u._upd=1; } });
   delete db.settings.adminPin; delete db.settings.cashierPin;
   try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}catch(e){}
 }
@@ -810,9 +817,11 @@ function showLogin(){
   document.getElementById('lgPin').value=''; document.getElementById('lgErr').textContent=''; document.getElementById('loginBox').classList.add('show');
   setTimeout(()=>document.getElementById('lgPin').focus(),50);
 }
-function doLogin(){
+async function doLogin(){
   const now=Date.now(); if(now<_lgLock) return document.getElementById('lgErr').textContent='Too many attempts. Wait '+Math.ceil((_lgLock-now)/1000)+'s';
-  const u=db.users.find(x=>x.id===document.getElementById('lgUser').value), pin=document.getElementById('lgPin').value;
+  let u=db.users.find(x=>x.id===document.getElementById('lgUser').value); const pin=document.getElementById('lgPin').value, uid=u&&u.id;
+  const sc=getSyncCfg();
+  if(u&&u.seed&&(sc.cloudUrl||sc.lanUrl)){ document.getElementById('lgErr').textContent='Syncing latest accounts…'; try{ await syncNow(false); }catch(e){} document.getElementById('lgErr').textContent=''; u=db.users.find(x=>x.id===uid); }
   if(u && sha256(u.salt+pin)===u.hash){ _lgFails=0; startSession(u); }
   else{ _lgFails++; document.getElementById('lgErr').textContent='Wrong PIN'; if(_lgFails>=5){ _lgLock=now+30000; _lgFails=0; } document.getElementById('lgPin').value=''; }
 }
@@ -836,11 +845,11 @@ function initAuth(){
 function openChangePin(force){
   openM(force?'Set your new PIN (required)':'Change my PIN',`<div class="field"><label>New PIN (4–8 digits)</label><input class="inp num" id="cpA" type="password" inputmode="numeric" maxlength="8"></div><div class="field" style="margin-top:8px;"><label>Confirm PIN</label><input class="inp num" id="cpB" type="password" inputmode="numeric" maxlength="8"></div>`,`<button class="btn btn-p" onclick="saveMyPin()">Save PIN</button>`);
 }
-function saveMyPin(){
+async function saveMyPin(){
   const a=document.getElementById('cpA').value,b=document.getElementById('cpB').value,u=cur();
   if(!/^\d{4,8}$/.test(a)) return toast('PIN must be 4–8 digits'); if(a!==b) return toast('PINs do not match'); if(a==='1234'||a==='0000') return toast('Choose a less obvious PIN');
-  u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36); u.hash=sha256(u.salt+a); u.mustChange=false; u._upd=Date.now();
-  saveDb('PIN changed: '+u.name); closeM(); toast('PIN updated');
+  u.salt=Math.random().toString(36).slice(2)+Date.now().toString(36); u.hash=sha256(u.salt+a); u.mustChange=false; u.seed=false; u._upd=Date.now();
+  saveDb('PIN changed: '+u.name); try{ syncNow(false); }catch(e){} closeM(); toast('PIN updated');
 }
 function renderUsers(){
   const el=document.getElementById('userBody'); if(!el) return;
@@ -1596,93 +1605,14 @@ function buildDocPrintText(id){
     'Thank you for your business!'
   ].filter(Boolean).join('\n');
 }
-function getBtSerial(){
-  return (window.cordova && window.cordova.plugins && window.cordova.plugins.bluetoothSerial)
-    || window.bluetoothSerial || null;
-}
-function getSavedBtPrinter(){
-  try { return JSON.parse(localStorage.getItem('novastar_bt_printer') || 'null'); }
-  catch(e){ return null; }
-}
-function setSavedBtPrinter(dev){
-  try { localStorage.setItem('novastar_bt_printer', JSON.stringify(dev)); } catch(e){}
-}
-function openBtPrinterPicker(onPicked){
-  const bt = getBtSerial();
-  if(!bt){
-    const cur = getSavedBtPrinter() || { name:'RPP200', address:'', width:58 };
-    openM('Bluetooth Printer (RPP200)', `
-      <div class="note warn">Cordova BluetoothSerial പ്ലഗിൻ ഇല്ലെങ്കിൽ Android-ൽ <strong>RawBT</strong> വഴി പ്രിന്റ് ചെയ്യും.</div>
-      <div class="field"><label>Printer Name</label><input class="inp" id="btN" value="${esc(cur.name||'RPP200')}"></div>
-      <div class="field" style="margin-top:8px;"><label>MAC Address (ഉദാ: DC:0D:30:xx:xx:xx)</label><input class="inp num" id="btA" value="${esc(cur.address||'')}"></div>
-      <div class="field" style="margin-top:8px;"><label>Paper Width</label><select class="sel" id="btW"><option value="58" ${cur.width==58?'selected':''}>58mm (RPP200)</option><option value="80" ${cur.width==80?'selected':''}>80mm</option></select></div>
-    `, `<button class="btn btn-ok" onclick="saveManualBt()">Save Printer</button>`);
-    window._afterBtPick = onPicked || null;
-    return;
-  }
-  bt.list(devices => {
-    const saved = getSavedBtPrinter();
-    const listHtml = (devices||[]).length
-      ? devices.map(d => `<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;">
-          <input type="radio" name="btDev" value="${esc(d.address||d.id||'')}" data-name="${esc(d.name||'Bluetooth Printer')}" ${(saved && saved.address===(d.address||d.id))?'checked':''}>
-          <div><strong>${esc(d.name||'Unknown')}</strong><div class="cs num">${esc(d.address||d.id||'')}</div></div>
-        </label>`).join('')
-      : '<div class="note warn">Paired Bluetooth പ്രിന്ററുകൾ കണ്ടില്ല. ആദ്യം ഫോണിന്റെ Bluetooth Settings-ൽ RPP200 പെയർ ചെയ്യുക.</div>';
-    openM('Select Bluetooth Printer', listHtml, `<button class="btn btn-ok" onclick="confirmBtDevice()">Use Selected</button>`);
-    window._afterBtPick = onPicked || null;
-  }, err => toast('BT list error: ' + err));
-}
-function saveManualBt(){
-  const dev = {
-    name: document.getElementById('btN').value.trim() || 'RPP200',
-    address: document.getElementById('btA').value.trim(),
-    width: +document.getElementById('btW').value || 58
-  };
-  setSavedBtPrinter(dev);
-  closeM();
-  toast('Saved ' + dev.name);
-  if(window._afterBtPick){ const cb = window._afterBtPick; window._afterBtPick = null; cb(dev); }
-}
-function confirmBtDevice(){
-  const el = document.querySelector('input[name="btDev"]:checked');
-  if(!el) return toast('ഒരു പ്രിന്റർ തിരഞ്ഞെടുക്കുക');
-  const dev = { name: el.dataset.name, address: el.value, width: 58 };
-  setSavedBtPrinter(dev);
-  closeM();
-  toast('Connected to ' + dev.name);
-  if(window._afterBtPick){ const cb = window._afterBtPick; window._afterBtPick = null; cb(dev); }
-}
-function fallbackRawBt(escPayload){
-  const b64 = b64Bytes(escPayload);
-  if(!b64) return toast('Print encode failed');
-  window.location.href = 'rawbt:base64,' + b64;
-  toast('Sending to RawBT...');
-}
 function rawBtPrint(customText){
   const txt = customText || currentPrintText();
   if(!txt) return toast('Nothing to print');
-  const payload = toEscPosText(txt);
-  const bt = getBtSerial();
-  const saved = getSavedBtPrinter();
-
-  if(bt && saved && saved.address){
-    toast('Connecting to ' + (saved.name || 'RPP200') + '...');
-    bt.connect(saved.address, () => {
-      bt.write(payload, () => {
-        toast('Printed via Bluetooth!');
-        setTimeout(() => bt.disconnect(()=>{} , ()=>{}), 400);
-      }, err => {
-        toast('BT write failed, trying RawBT...');
-        bt.disconnect(()=>{} , ()=>{});
-        fallbackRawBt(payload);
-      });
-    }, err => {
-      toast('BT connect failed, trying RawBT...');
-      fallbackRawBt(payload);
-    });
-    return;
-  }
-  fallbackRawBt(payload);
+  const b64 = b64Bytes(toEscPosText(txt));
+  if(!b64) return toast('Print encode failed');
+  // Launches RawBT Android Bluetooth thermal print app directly
+  window.location.href = 'rawbt:base64,' + b64;
+  toast('Sending to Bluetooth Thermal (RawBT)...');
 }
 async function sharePrint(title, customText){
   const txt = customText || currentPrintText();

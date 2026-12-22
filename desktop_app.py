@@ -1,5 +1,6 @@
-"""NOVASTAR MOBILE ERP v5.2 - Desktop host (local server + SQLite + professional backups)."""
-import os, sys, json, sqlite3, socket, threading, subprocess, datetime, re, time, logging
+"""NOVASTAR MOBILE ERP v5.3 - Desktop host (local server + SQLite + professional backups)."""
+import os, sys, json, sqlite3, socket, threading, subprocess, datetime, re, time, logging, secrets, hmac
+from urllib.parse import urlparse, parse_qs
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 PORT = 8080
@@ -35,6 +36,17 @@ DB_PATH = os.path.join(DATA_DIR, 'erp_data.db')
 WWW = resource_dir()
 logging.basicConfig(filename=os.path.join(LOG_DIR, 'server.log'), level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s')
+
+def load_token():
+    f = os.path.join(DATA_DIR, 'config.json')
+    try:
+        t = json.load(open(f)).get('token')
+        if t: return t
+    except Exception: pass
+    t = secrets.token_urlsafe(9)
+    json.dump({'token': t}, open(f, 'w'))
+    return t
+TOKEN = load_token()
 
 def connect():
     c = sqlite3.connect(DB_PATH, timeout=15)
@@ -114,7 +126,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Novastar-Token')
 
     def _json(self, code, payload):
         body = json.dumps(payload).encode('utf-8')
@@ -124,18 +136,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store'); self._cors(); self.end_headers()
         self.wfile.write(body)
 
+    def _local(self): return self.client_address[0] in ('127.0.0.1', '::1')
+    def _authed(self):
+        if self._local(): return True
+        q = parse_qs(urlparse(self.path).query).get('token', [''])[0]
+        t = self.headers.get('X-Novastar-Token') or q
+        return hmac.compare_digest(str(t), TOKEN)
+
     def do_OPTIONS(self):
         self.send_response(204); self._cors(); self.send_header('Content-Length', '0'); self.end_headers()
 
     def do_GET(self):
         p = self.path.split('?')[0]
+        if p.startswith('/api/') and p != '/api/health' and not self._authed():
+            return self._json(401, {'ok': False, 'error': 'Token required'})
         if p == '/api/data':
             data, _ = read_data(); return self._json(200, data)
         if p == '/api/health':
             _, upd = read_data()
-            return self._json(200, {'ok': True, 'version': '5.2.0', 'updatedAt': upd, 'time': now_iso()})
+            return self._json(200, {'ok': True, 'version': '5.3.0', 'updatedAt': upd, 'time': now_iso()})
         if p == '/api/info':
-            return self._json(200, {'ip': lan_ip(), 'port': PORT, 'dbPath': DB_PATH, 'backupDir': BACKUP_DIR})
+            return self._json(200, {'ip': lan_ip(), 'port': PORT, 'dbPath': DB_PATH, 'backupDir': BACKUP_DIR,
+                                   'token': TOKEN if self._local() else None})
         if p == '/api/backups':
             return self._json(200, {'backups': list_backups(), 'dir': BACKUP_DIR})
         if p.startswith('/api/backup/'):
@@ -155,6 +177,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         p = self.path.split('?')[0]
+        if p.startswith('/api/') and not self._authed():
+            return self._json(401, {'ok': False, 'error': 'Token required'})
         n = int(self.headers.get('Content-Length', 0) or 0)
         raw = self.rfile.read(n).decode('utf-8') if n else '{}'
         if p == '/api/data':
@@ -203,7 +227,7 @@ def main():
     url = f'http://127.0.0.1:{PORT}/'
     try:
         import webview
-        webview.create_window('NOVASTAR MOBILE ERP v5.2', url, width=1360, height=840, min_size=(960, 620))
+        webview.create_window('NOVASTAR MOBILE ERP v5.3', url, width=1360, height=840, min_size=(960, 620))
         webview.start(); make_backup('exit'); return
     except Exception as e:
         logging.info('pywebview unavailable: %s', e)
